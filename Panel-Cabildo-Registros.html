@@ -250,6 +250,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
     <!-- 2. REGISTROS -->
     <section class="card">
       <h2>2. Registros de ingreso</h2>
+      <div id="msgRegistros" class="msg" role="status"></div>
       <div class="filtros" role="group" aria-label="Filtrar">
         <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
         <button type="button" data-filtro="recibido" aria-pressed="false">Recibidos</button>
@@ -304,7 +305,9 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
         <button class="btn sec" id="btnCsvPersonas" type="button">Exportar personas (CSV)</button>
         <button class="btn sec" id="btnCsvConstancias" type="button">Exportar constancias (CSV)</button>
         <button class="btn sec" id="btnRespaldo" type="button">Respaldo completo (.json)</button>
+        <button class="btn sec" id="btnCsvEliminaciones" type="button">Bitácora de eliminaciones (CSV)</button>
       </div>
+      <p class="nota-p" id="infoEliminaciones" style="margin-top:10px"></p>
       <div class="drop" id="drop" style="margin-top:14px">
         <div><b>Importar archivos .json</b> (copias que envió un visitante o respaldos anteriores)</div>
         <div style="margin-top:8px"><button class="btn" id="btnElegir" type="button">Elegir archivos</button></div>
@@ -3510,6 +3513,7 @@ const LOCAL_KEY = 'registros-demo';
 const COLS_LISTA = 'folio,creado,tipo,contacto,titular,personas_n,fecha_ingreso,estado,codigo,constancia_at,pago_verificado,condiciones_verificadas,notas,guia_id,guardia_nombre,firma,firmada_en';
 function leerLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch (e) { return {}; } }
 function guardarLocal(m){ localStorage.setItem(LOCAL_KEY, JSON.stringify(m)); }
+function leerBitacoraLocal(){ try { return JSON.parse(localStorage.getItem('bitacora-demo') || '[]'); } catch (e) { return []; } }
 // Guías de la lista del Cabildo (en modo de prueba; con la base compartida se leen de la tabla guias)
 const GUIAS_PRUEBA = [
   { id: 1, nombre: 'Claudia Escobar', tarjeta_profesional: 'TP 2949', tipo: 'guia' },
@@ -3592,6 +3596,31 @@ const DB = {
   async entrar(correo, clave){
     const { error } = await this.cliente.auth.signInWithPassword({ email: correo, password: clave });
     if (error) throw new Error(error.message);
+  },
+  // Eliminar un registro (solo administradores): la base lo anota en la bitácora con quién, fecha, hora y motivo
+  async eliminarRegistro(folio, motivo){
+    if (this.cliente){
+      const { data, error } = await this.cliente.rpc('eliminar_registro', { p_folio: folio, p_motivo: motivo });
+      if (error) throw new Error(error.message);
+      return data;
+    }
+    const m = leerLocal(), r = m[folio];
+    if (!r) throw new Error('No existe ese registro');
+    delete m[folio]; guardarLocal(m);
+    const bit = leerBitacoraLocal();
+    const fila = { id: bit.length + 1, folio, eliminado_en: new Date().toISOString(), eliminado_por_email: 'modo de prueba', eliminado_por_nombre: '', motivo,
+      estado: r.estado, tipo: r.tipo, personas_n: r.personas_n, fecha_ingreso: r.fecha_ingreso, actividad: (r.datos && r.datos.actividad) || '',
+      titular_iniciales: inicialesNombre(r.titular), registrado_en: r.creado, codigo: r.codigo || null, firma_corta: r.firma ? String(r.firma).slice(0, 16).toUpperCase() : null };
+    bit.push(fila); localStorage.setItem('bitacora-demo', JSON.stringify(bit));
+    return fila;
+  },
+  async listarEliminaciones(){
+    if (this.cliente){
+      const { data, error } = await this.cliente.from('registros_eliminados').select('*').order('eliminado_en', { ascending: false });
+      if (error) throw new Error(error.message);
+      return data || [];
+    }
+    return leerBitacoraLocal().slice().reverse();
   },
   // Rol del usuario con sesión (fila de la tabla operadores). Sin base compartida: modo de prueba, sin roles.
   async miOperador(){
@@ -4386,7 +4415,19 @@ function pintarDetalle(){
           : `<p class="nota-p">Disponible cuando el pago y las condiciones estén verificados y guardados (paso 1).</p>`}
     </div>`;
 
+  // Solo el administrador ve esta opción; la base la rechaza para cualquier otro usuario
+  if (esAdmin()){
+    $('#dlgCuerpo').insertAdjacentHTML('beforeend', `
+    <div class="bloque" style="border:1px solid #f1b8b2;background:#fdf6f5">
+      <h3>Eliminar este registro (solo administrador)</h3>
+      <p class="nota-p">El registro se borra para siempre. Queda anotado en la <b>bitácora de eliminaciones</b> quién lo eliminó, la fecha, la hora y el motivo; esa bitácora sale al exportar (sección 4) y nadie puede modificarla.${conCodigo ? ' <b>Este registro ya tiene constancia: dejará de poder verificarse.</b>' : ''}</p>
+      <input type="text" id="txtMotivoEliminar" maxlength="300" placeholder="Motivo de la eliminación (obligatorio)" style="width:100%">
+      <div class="acciones" style="margin-top:8px"><button class="btn sec" type="button" id="btnEliminarReg" style="color:#b3261e;border-color:#b3261e">Eliminar registro</button></div>
+      <div id="msgEliminar" class="msg" role="status"></div>
+    </div>`);
+  }
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('#btnEliminarReg', eliminarRegistroActual);
   on('#btnEmitir', emitirConstancia);
   on('#btnVerImg', () => verImagen());
   on('#btnDescImg', () => descargarImagen());
@@ -4743,6 +4784,7 @@ const serialFecha = iso => { if (!iso) return null; const [y, m, d] = iso.split(
 const serialFechaHora = iso => { if (!iso) return null; const x = new Date(iso); return (Date.UTC(x.getFullYear(), x.getMonth(), x.getDate(), x.getHours(), x.getMinutes()) - Date.UTC(1899, 11, 30)) / 86400000; };
 
 async function exportarExcel(){
+  const elim = (await DB.listarEliminaciones().catch(() => [])).slice().sort((a, b) => String(a.eliminado_en).localeCompare(String(b.eliminado_en)));
   const todos = await DB.todos();
   const filas = [];
   todos.forEach(r => { const d = r.datos; if (!d || !d.personas) return; d.personas.forEach((p, i) => filas.push({ r, d, p, i })); });
@@ -4875,19 +4917,46 @@ async function exportarExcel(){
 <pageSetup orientation="portrait" fitToWidth="1" fitToHeight="0"/>
 </worksheet>`;
 
+  // ---- Hoja Eliminaciones (bitácora: quién, cuándo y por qué se eliminó cada registro) ----
+  const colsE = [['Fecha y hora (Colombia)', 24, 'centro'], ['Folio', 18, 'centro'], ['Eliminado por', 30, 'texto'], ['Motivo', 46, 'texto'], ['Estado que tenía', 18, 'centro'],
+    ['Tipo', 12, 'centro'], ['N° personas', 12, 'centro'], ['Fecha de ingreso', 16, 'centro'], ['Actividad o sitio', 26, 'texto'], ['Titular (iniciales)', 18, 'centro'], ['Código de verificación', 22, 'centro']];
+  const ultE = colLetra(colsE.length - 1), ultimaE = Math.max(4 + elim.length, 5);
+  let xmlE = `<row r="1" ht="32" customHeight="1">${celda('A1', 'Bitácora de registros eliminados · Cabildo Indígena de Puracé', E.titulo)}</row>`;
+  xmlE += `<row r="2" ht="20" customHeight="1">${celda('A2', `Generado el ${hoyISO()} · ${elim.length} eliminación(es). Cada una quedó anotada con quién, fecha, hora y motivo.`, E.subtitulo)}</row>`;
+  xmlE += `<row r="4" ht="36" customHeight="1">${colsE.map((c, j) => celda(colLetra(j) + '4', c[0], E.cabecera)).join('')}</row>`;
+  elim.forEach((e, k) => {
+    const r = 5 + k;
+    const v = [fechaHoraCol(e.eliminado_en), e.folio, e.eliminado_por_email || '', e.motivo, ESTADO_EXCEL[e.estado] || e.estado || '', e.tipo === 'grupo' ? 'Grupo' : 'Individual',
+      e.personas_n ?? '', fechaIng(e.fecha_ingreso), e.actividad || '', e.titular_iniciales || '', e.codigo ? formatCodigo(e.codigo) : ''];
+    xmlE += `<row r="${r}" ht="20" customHeight="1">${v.map((x, j) => celda(colLetra(j) + r, String(x), colsE[j][2] === 'texto' ? E.texto : E.centro)).join('')}</row>`;
+  });
+  const hojaElim = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetPr><tabColor rgb="FFB3261E"/><pageSetUpPr fitToPage="1"/></sheetPr>
+<dimension ref="A1:${ultE}${ultimaE}"/>
+<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="20"/>
+<cols>${colsE.map((c, j) => `<col min="${j + 1}" max="${j + 1}" width="${c[1]}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${xmlE}</sheetData>
+<mergeCells count="2"><mergeCell ref="A1:${ultE}1"/><mergeCell ref="A2:${ultE}2"/></mergeCells>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+
   const enc = s => new TextEncoder().encode(s);
   const archivos = [
     { nombre: '[Content_Types].xml', datos: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`) },
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`) },
     { nombre: '_rels/.rels', datos: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`) },
     { nombre: 'xl/workbook.xml', datos: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Resumen" sheetId="1" r:id="rId1"/><sheet name="Personas" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Personas!$A$4:$${ultCol}$${ultima}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`) },
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Resumen" sheetId="1" r:id="rId1"/><sheet name="Personas" sheetId="2" r:id="rId2"/><sheet name="Eliminaciones" sheetId="3" r:id="rId4"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Personas!$A$4:$${ultCol}$${ultima}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`) },
     { nombre: 'xl/_rels/workbook.xml.rels', datos: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>`) },
     { nombre: 'xl/styles.xml', datos: enc(estilosXml()) },
     { nombre: 'xl/worksheets/sheet1.xml', datos: enc(hojaResumen) },
     { nombre: 'xl/worksheets/sheet2.xml', datos: enc(hojaPersonas) },
+    { nombre: 'xl/worksheets/sheet3.xml', datos: enc(hojaElim) },
   ];
   descargar(zipSinComprimir(archivos), `Consolidado-personas-${hoyISO()}.xlsx`);
 }
@@ -4917,7 +4986,7 @@ function exportarConstancias(){
 }
 async function exportarRespaldo(){
   const todos = await DB.todos();
-  const data = { formato: 'respaldo-registros-purace', version: 2, exportado: new Date().toISOString(), total: todos.length, registros: todos.map(r => ({ ...r.datos, codigo: r.codigo })) };
+  const data = { formato: 'respaldo-registros-purace', version: 2, exportado: new Date().toISOString(), total: todos.length, eliminaciones: await DB.listarEliminaciones().catch(() => []), registros: todos.map(r => ({ ...r.datos, codigo: r.codigo })) };
   descargar(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `Respaldo-registros-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
@@ -4950,6 +5019,47 @@ async function importarArchivos(lista){
   if (out.alterados.length) html += `<br><b>No se importaron (contenido alterado):</b> ${out.alterados.map(esc).join(', ')}.`;
   if (out.invalidos.length) html += `<br><b>No se importaron (formato no válido):</b> ${out.invalidos.map(esc).join(' · ')}.`;
   aviso($('#msgImp'), out.alterados.length || out.invalidos.length ? 'err' : 'ok', html);
+}
+
+/* ---------- Eliminar registros (solo administrador) y bitácora ---------- */
+// Sin base compartida (modo de prueba) no hay roles: se permite para poder probar
+const esAdmin = () => DB.modo() !== 'supabase' || !!(YO && YO.rol === 'admin');
+const fechaHoraCol = iso => !iso ? '' : new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+let eliminaciones = [];
+async function cargarEliminaciones(){
+  const info = $('#infoEliminaciones');
+  try {
+    eliminaciones = await DB.listarEliminaciones();
+    if (!eliminaciones.length){ info.textContent = 'Registros eliminados: ninguno.'; return; }
+    const u = eliminaciones[0];
+    info.innerHTML = `Registros eliminados: <b>${eliminaciones.length}</b>. Último: <b>${esc(u.folio)}</b>, el ${esc(fechaHoraCol(u.eliminado_en))} por ${esc(u.eliminado_por_email || '—')}. El detalle sale en la bitácora de eliminaciones (CSV), en la hoja "Eliminaciones" del Excel y en el respaldo .json.`;
+  } catch (e) { info.textContent = ''; }
+}
+async function eliminarRegistroActual(){
+  if (!detalle) return;
+  const { fila } = detalle, m = $('#msgEliminar'), motivo = ($('#txtMotivoEliminar').value || '').trim();
+  if (motivo.length < 5){ avisoMsg(m, 'err', 'Escriba el motivo de la eliminación (mínimo 5 caracteres).'); return; }
+  const aviso2 = fila.codigo ? '\n\nEste registro YA TIENE constancia: la constancia dejará de poder verificarse.' : '';
+  if (!confirm(`¿ELIMINAR el registro ${fila.folio}?\n\nSus datos se borran para siempre. Queda anotado en la bitácora quién lo eliminó, la fecha, la hora y el motivo.${aviso2}\n\nEsto no se puede deshacer.`)) return;
+  const btn = $('#btnEliminarReg'); btn.disabled = true;
+  try {
+    const log = await DB.eliminarRegistro(fila.folio, motivo);
+    $('#dlg').close(); detalle = null;
+    avisoMsg($('#msgRegistros'), 'ok', `El registro <b>${esc(log.folio)}</b> fue eliminado el ${esc(fechaHoraCol(log.eliminado_en))}. Quedó anotado en la bitácora de eliminaciones.`);
+    await cargar();
+    cargarEliminaciones();
+  } catch (e) {
+    btn.disabled = false;
+    avisoMsg(m, 'err', 'No se pudo eliminar: ' + esc(e.message));
+  }
+}
+async function exportarEliminaciones(){
+  const lista = (await DB.listarEliminaciones()).slice().sort((a, b) => String(a.eliminado_en).localeCompare(String(b.eliminado_en)));
+  const filas = [['Fecha y hora de eliminación (Colombia)', 'Folio', 'Eliminado por (correo)', 'Nombre de quien eliminó', 'Motivo', 'Estado que tenía', 'Tipo', 'N° personas', 'Fecha de ingreso', 'Actividad', 'Titular (iniciales)', 'Registrado el', 'Código de verificación', 'Firma electrónica']];
+  lista.forEach(e => filas.push([fechaHoraCol(e.eliminado_en), e.folio, e.eliminado_por_email || '', e.eliminado_por_nombre || '', e.motivo, ESTADO_TXT[e.estado] || e.estado || '',
+    e.tipo === 'grupo' ? 'Grupo' : 'Individual', e.personas_n ?? '', fechaIng(e.fecha_ingreso), e.actividad || '', e.titular_iniciales || '', fechaHoraCol(e.registrado_en),
+    e.codigo ? formatCodigo(e.codigo) : '', e.firma_corta ? formatCodigo(e.firma_corta) : '']));
+  descargar(new Blob([csvTexto(filas)], { type: 'text/csv;charset=utf-8' }), `Bitacora-eliminaciones-${new Date().toISOString().slice(0, 10)}.csv`);
 }
 
 /* ---------- Cuenta y operadores (roles: administrador y operador) ---------- */
@@ -5080,6 +5190,7 @@ async function mostrarPrincipal(){
     cargarOperadores();
   }
   await cargar();
+  cargarEliminaciones();
   if (!temporizador) temporizador = setInterval(cargar, 20000);
 }
 async function iniciar(){
@@ -5120,6 +5231,7 @@ function init(){
   $('#btnSalir').onclick = async () => { await DB.salir(); location.reload(); };
   $('#btnActualizar').onclick = cargar;
   $('#btnCambiarClave').onclick = cambiarMiClave;
+  $('#btnCsvEliminaciones').onclick = exportarEliminaciones;
   $('#btnGenClave').onclick = () => { $('#opClave').value = generarClave(); };
   $('#btnCrearOp').onclick = crearOperador;
   $('#tbOperadores').addEventListener('click', e => { const b = e.target.closest('button[data-op]'); if (b) accionOperador(b); });
