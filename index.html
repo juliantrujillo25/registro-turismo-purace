@@ -4474,6 +4474,13 @@ function mostrarVerificacion(parametro){
   verificarEnBase(m[1].toUpperCase(), m[5].toUpperCase());
 }
 
+/* Firma electrónica de la constancia: la base la recalcula con su clave al consultar */
+Object.assign(T.es, { 'v.firma': 'Firma electrónica del Cabildo', 'v.firma.valida': 'válida, sellada el {f}', 'v.firma.invalida': 'NO válida: el registro fue alterado. No acepte esta constancia.', 'v.firma.sin': 'no tiene (constancia emitida antes de existir la firma); el código sí coincide' });
+Object.assign(T.en, { 'v.firma': 'Cabildo electronic signature', 'v.firma.valida': 'valid, sealed on {f}', 'v.firma.invalida': 'NOT valid: the record was altered. Do not accept this certificate.', 'v.firma.sin': 'none (certificate issued before signatures existed); the code does match' });
+Object.assign(T.fr, { 'v.firma': 'Signature électronique du Cabildo', 'v.firma.valida': 'valide, apposée le {f}', 'v.firma.invalida': 'NON valide : le dossier a été modifié. N’acceptez pas cette attestation.', 'v.firma.sin': 'aucune (attestation émise avant la signature) ; le code correspond bien' });
+Object.assign(T.pt, { 'v.firma': 'Assinatura eletrónica do Cabildo', 'v.firma.valida': 'válida, selada em {f}', 'v.firma.invalida': 'NÃO válida: o registo foi alterado. Não aceite esta declaração.', 'v.firma.sin': 'não tem (declaração emitida antes da assinatura); o código coincide' });
+Object.assign(T.de, { 'v.firma': 'Elektronische Signatur des Cabildo', 'v.firma.valida': 'gültig, versiegelt am {f}', 'v.firma.invalida': 'NICHT gültig: Der Eintrag wurde verändert. Akzeptieren Sie diese Bescheinigung nicht.', 'v.firma.sin': 'keine (vor Einführung der Signatur ausgestellt); der Code stimmt überein' });
+
 /* Consulta el nombre enmascarado solo si el folio y el código coinciden (función de la base) */
 async function verificarEnBase(folio, codigo){
   const dv = $('#verDatos');
@@ -4495,6 +4502,13 @@ async function verificarEnBase(folio, codigo){
       lineas.push(`${esc(t('v.documento'))}: <b>${esc(t('doc.' + r.doc_tipo))} ${esc(r.documento_mask || '')}</b>`);
     }
     lineas.push(`${esc(t('v.estado'))}: <b>${esc(t('v.est.' + r.estado))}</b>`);
+    if (r.firma_estado === 'valida'){
+      lineas.push(`${esc(t('v.firma'))}: <b>${esc(t('v.firma.valida', { f: fmtFechaHora(r.firmada_en) }))}</b> · ${esc(formatCodigo(r.firma_corta || ''))}`);
+    } else if (r.firma_estado === 'invalida'){
+      lineas.push(`<span style="color:#b3261e"><b>${esc(t('v.firma'))}: ${esc(t('v.firma.invalida'))}</b></span>`);
+    } else if (r.firma_estado === 'sin_firma'){
+      lineas.push(`${esc(t('v.firma'))}: ${esc(t('v.firma.sin'))}`);
+    }
     dv.innerHTML = lineas.map(l => `<div style="margin:4px 0">${l}</div>`).join('');
   } catch (e) {
     dv.textContent = t('v.sinBase');
