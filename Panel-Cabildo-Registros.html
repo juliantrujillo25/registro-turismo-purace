@@ -381,8 +381,9 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       <div class="acciones">
         <input type="email" id="opCorreo" placeholder="Correo del nuevo operador" autocomplete="off" style="flex:1 1 240px">
         <input type="text" id="opNombre" placeholder="Nombre (opcional)" maxlength="120" autocomplete="off" style="flex:1 1 180px">
-        <select id="opRol"><option value="operador">Operador</option><option value="admin">Administrador</option><option value="turistico">Operador turístico (agencia o guía externo)</option></select>
+        <select id="opRol"><option value="operador">Operador del Cabildo</option><option value="admin">Administrador</option><option value="turistico">Operador turístico (agencia o guía externo)</option></select>
       </div>
+      <p class="nota-p" id="opRolAyuda" style="margin:2px 0 8px"></p>
       <div class="acciones">
         <input type="text" id="opClave" placeholder="Clave temporal" autocomplete="off" style="flex:1 1 240px;font-family:ui-monospace,Consolas,monospace">
         <button class="btn sec" id="btnGenClave" type="button">Generar clave</button>
@@ -3643,6 +3644,15 @@ const DB = {
     const { error } = await this.cliente.auth.signInWithPassword({ email: correo, password: clave });
     if (error) throw new Error(error.message);
   },
+  // Cambiar varios registros a la vez (verificación de un grupo completo)
+  async actualizarVarios(folios, cambios){
+    if (this.cliente){
+      const { error } = await this.cliente.from('registros').update(cambios).in('folio', folios);
+      if (error) throw new Error(error.message);
+      return;
+    }
+    const m = leerLocal(); folios.forEach(f => { if (m[f]) m[f] = { ...m[f], ...cambios }; }); guardarLocal(m);
+  },
   // Grupos de operadores turísticos (requieren la base compartida)
   async listarGrupos(){
     if (!this.cliente) return [];
@@ -4419,7 +4429,7 @@ function pintarLista(){
     if (q && !gq && !visibles.length) return;
     const abierta = gruposAbiertos.has(g.id);
     let html = filaGrupo(g, miembros, abierta);
-    if (abierta) html += visibles.map(r => filaRegistro(r, true)).join('') || '<tr class="sub"><td colspan="8" style="color:var(--muted)">Nadie se ha registrado todavía en este grupo.</td></tr>';
+    if (abierta) html += panelGrupoHtml(g, miembros) + (visibles.map(r => filaRegistro(r, true)).join('') || '<tr class="sub"><td colspan="8" style="color:var(--muted)">Nadie se ha registrado todavía en este grupo.</td></tr>');
     filas.push({ t: g.creado, html });
   });
   filas.sort((a, b) => String(b.t).localeCompare(String(a.t)));
@@ -4611,7 +4621,10 @@ async function guardarVerificacion(){
 function registroConCodigo(){
   const { fila, datos } = detalle;
   const g = guias.find(x => String(x.id) === String(fila.guia_id));
-  return { ...datos, codigo: fila.codigo, firma: fila.firma || null, firmada_en: fila.firmada_en || null, guiaNombre: g ? g.nombre : '', guardia_nombre: fila.guardia_nombre || '' };
+  const gr = fila.grupo_id != null ? grupos.find(x => x.id === fila.grupo_id) : null;
+  const gg = gr ? guiasDelGrupo(gr) : [];   // si el grupo tiene guías asignados, la constancia los muestra todos
+  return { ...datos, codigo: fila.codigo, firma: fila.firma || null, firmada_en: fila.firmada_en || null,
+    guiaNombre: gg.length ? gg.map(x => x.nombre).join(', ') : (g ? g.nombre : ''), guardia_nombre: fila.guardia_nombre || (gr && gr.guardia_nombre) || '' };
 }
 async function verImagen(){
   const png = await constanciaPNG(registroConCodigo(), detalle.datos.idioma);
@@ -4647,7 +4660,10 @@ function descargarJson(){
 /* ---------- Calendario de reservas y cupo ---------- */
 const isoFecha = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const cupoDelDia = iso => { const e = cupoFechas.find(c => c.fecha === iso); return e ? Number(e.cupo) : Number(ajustes.cupo_diario ?? 30); };
-const personasDelDia = iso => registros.filter(r => r.fecha_ingreso === iso).reduce((a, r) => a + (r.personas_n || 0), 0);
+// Plazas que los grupos abiertos de operadores turísticos ya apartaron y todavía no se han registrado
+const reservadasDelDia = iso => grupos.filter(g => g.fecha_ingreso === iso && g.estado === 'abierto')
+  .reduce((a, g) => a + Math.max(Number(g.personas_esperadas) - registros.filter(r => r.grupo_id === g.id).length, 0), 0);
+const personasDelDia = iso => registros.filter(r => r.fecha_ingreso === iso).reduce((a, r) => a + (r.personas_n || 0), 0) + reservadasDelDia(iso);
 const nombreGuia = id => { const g = guias.find(x => String(x.id) === String(id)); return g ? g.nombre : 'Sin guía'; };
 function pintarCalendario(){
   const y = calMes.getFullYear(), m = calMes.getMonth();
@@ -4678,7 +4694,7 @@ function pintarDia(){
   const largo = largoRaw.charAt(0).toUpperCase() + largoRaw.slice(1);
   const lista = registros.filter(r => r.fecha_ingreso === calSel);
   box.innerHTML = `
-    <div style="margin-bottom:8px"><b>${esc(largo)}</b> · <b>${usado}</b> de <b>${cupo}</b> personas · quedan <b>${Math.max(cupo - usado, 0)}</b>${especial ? ' · cupo especial para este día' : ''}</div>
+    <div style="margin-bottom:8px"><b>${esc(largo)}</b> · <b>${usado}</b> de <b>${cupo}</b> personas · quedan <b>${Math.max(cupo - usado, 0)}</b>${reservadasDelDia(calSel) ? ` · incluye <b>${reservadasDelDia(calSel)}</b> plaza(s) reservada(s) por grupos abiertos` : ''}${especial ? ' · cupo especial para este día' : ''}</div>
     ${lista.length ? `<div class="scroll" style="max-height:none"><table class="tabla">
       <thead><tr><th>Folio</th><th>Titular</th><th>Personas</th><th>Guía</th><th>Estado</th></tr></thead>
       <tbody>${lista.map(r => `<tr class="fila" data-folio="${esc(r.folio)}" style="cursor:pointer">
@@ -5131,6 +5147,210 @@ async function importarArchivos(lista){
   aviso($('#msgImp'), out.alterados.length || out.invalidos.length ? 'err' : 'ok', html);
 }
 
+/* ---------- Acciones del Cabildo sobre un grupo (verificar, guías, constancias y archivos de todo el grupo) ---------- */
+const uiGrupo = new Map(), msgGrupo = new Map();   // lo que se está editando y los avisos de cada grupo (sobreviven al repintado de la lista)
+const slugArchivo = s => sinTildes(s).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'grupo';
+const miembrosDe = id => registros.filter(r => r.grupo_id === id).sort((a, b) => String(a.creado).localeCompare(String(b.creado)));
+function guiasDelGrupo(g){ return (g.guia_ids || []).map(id => guias.find(x => String(x.id) === String(id))).filter(Boolean); }
+const dinero = v => '$ ' + Number(v).toLocaleString('es-CO');
+function panelGrupoHtml(g, miembros){
+  const ui = uiGrupo.get(g.id);
+  const seleccion = ui ? ui.guias : new Set((g.guia_ids || []).map(String));
+  const objetivo = miembros.filter(m => !m.codigo);
+  const base = objetivo.length ? objetivo : miembros;
+  const todosPago = ui ? ui.pago : (base.length > 0 && base.every(m => m.pago_verificado));
+  const todosCond = ui ? ui.cond : (base.length > 0 && base.every(m => m.condiciones_verificadas));
+  const guardia = ui ? ui.guardia : (g.guardia_nombre || '');
+  const conCodigo = miembros.filter(m => m.codigo).length;
+  const listos = objetivo.filter(m => m.pago_verificado && m.condiciones_verificadas).length;
+  const pagoTxt = (g.pago_referencia || g.pago_valor != null)
+    ? `${esc(g.pago_referencia || '—')}${g.pago_valor != null ? ' · <b>' + esc(dinero(g.pago_valor)) + '</b>' : ''}` : '<span style="color:var(--muted)">No informado</span>';
+  const m = msgGrupo.get(g.id);
+  return `<tr class="sub" data-gpanel="${esc(String(g.id))}"><td colspan="8" style="padding:12px 16px">
+    <div class="grid2" style="margin-bottom:10px">
+      <div><div class="dato">Pago informado por el operador</div>${pagoTxt}</div>
+      <div><div class="dato">Constancias</div><b>${conCodigo}</b> emitida(s) de <b>${miembros.length}</b> · <b>${listos}</b> lista(s) para emitir</div>
+    </div>
+    <div class="bloque" style="margin-top:6px;padding-top:8px">
+      <div class="dato">Guías del grupo (se aplican a todos los integrantes)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0">${guias.map(x => `<label style="flex-direction:row;align-items:center;gap:6px;font-weight:600"><input type="checkbox" data-gg="${esc(String(x.id))}" ${seleccion.has(String(x.id)) ? 'checked' : ''}> ${esc(x.nombre)}</label>`).join('') || '<span style="color:var(--muted)">No hay guías cargados.</span>'}</div>
+      <div class="acciones"><input type="text" data-ggguardia maxlength="120" value="${esc(guardia)}" placeholder="Guardia indígena que acompaña (si no es el guía)" style="flex:1 1 280px"><button type="button" class="btn sec" data-gacc="guias">Guardar guías del grupo</button></div>
+    </div>
+    <div class="bloque" style="margin-top:8px;padding-top:8px">
+      <div class="dato">Verificación de todo el grupo</div>
+      <div class="acciones" style="margin-top:6px">
+        <label style="flex-direction:row;align-items:center;gap:6px;font-weight:600"><input type="checkbox" data-gpago ${todosPago ? 'checked' : ''}> Pago verificado</label>
+        <label style="flex-direction:row;align-items:center;gap:6px;font-weight:600"><input type="checkbox" data-gcond ${todosCond ? 'checked' : ''}> Condiciones verificadas</label>
+        <button type="button" class="btn sec" data-gacc="verificar">Aplicar a todo el grupo</button>
+      </div>
+    </div>
+    <div class="bloque" style="margin-top:8px;padding-top:8px">
+      <div class="dato">Constancias y documentos del grupo</div>
+      <div class="acciones" style="margin-top:6px">
+        <button type="button" class="btn" data-gacc="emitir">Generar constancias del grupo</button>
+        <button type="button" class="btn sec" data-gacc="zip">Constancias (ZIP de imágenes)</button>
+        <button type="button" class="btn sec" data-gacc="actas">Actas de todos (un PDF)</button>
+        <button type="button" class="btn sec" data-gacc="listado">Listado del grupo (PDF)</button>
+      </div>
+      <p class="nota-p" style="margin:6px 0 0">El acta y la constancia de una sola persona se abren desde su fila (“Ver acta” y el detalle del registro).</p>
+    </div>
+    <div data-gmsg="${esc(String(g.id))}" class="${m ? 'msg ' + m.tipo : 'msg'}" role="status">${m ? m.html : ''}</div>
+  </td></tr>`;
+}
+function fijarMsgGrupo(id, tipo, html, durable = true){
+  if (durable) msgGrupo.set(id, { tipo, html });
+  const el = document.querySelector(`[data-gmsg="${id}"]`);
+  if (el){ el.className = 'msg ' + tipo; el.innerHTML = html; }
+}
+function leerUiGrupo(id){
+  const p = document.querySelector(`[data-gpanel="${id}"]`); if (!p) return;
+  uiGrupo.set(id, { guias: new Set([...p.querySelectorAll('input[data-gg]:checked')].map(x => x.dataset.gg)), guardia: p.querySelector('[data-ggguardia]').value, pago: p.querySelector('[data-gpago]').checked, cond: p.querySelector('[data-gcond]').checked });
+}
+// Registro listo para dibujar su constancia: datos + código + firma + guías del grupo
+async function recDeGrupo(g, m){
+  const datos = await DB.leerDatos(m.folio);
+  const gg = guiasDelGrupo(g);
+  const guiaNombre = gg.length ? gg.map(x => x.nombre).join(', ') : ((guias.find(x => String(x.id) === String(m.guia_id)) || {}).nombre || '');
+  return { datos, rec: { ...datos, codigo: m.codigo, firma: m.firma || null, firmada_en: m.firmada_en || null, guiaNombre, guardia_nombre: m.guardia_nombre || g.guardia_nombre || '' } };
+}
+async function emitirGrupo(g, miembros){
+  const pendientes = miembros.filter(m => !m.codigo);
+  const listos = pendientes.filter(m => m.pago_verificado && m.condiciones_verificadas);
+  if (!listos.length){ fijarMsgGrupo(g.id, 'err', 'No hay integrantes listos: primero marque y aplique “Pago verificado” y “Condiciones verificadas” a todo el grupo.'); return; }
+  const faltan = pendientes.length - listos.length;
+  if (!confirm(`¿Generar ${listos.length} constancia(s) del grupo «${g.nombre}»?${faltan ? `\n\n${faltan} integrante(s) todavía no están verificados y no se incluyen.` : ''}\n\nCada una recibe su código de verificación y su firma electrónica, queda Habilitada y sus datos se bloquean.`)) return;
+  let ok = 0; const errores = [];
+  for (const [i, m] of listos.entries()){
+    fijarMsgGrupo(g.id, 'info', `Generando constancias… ${i + 1} de ${listos.length}`, false);
+    try {
+      const datos = await DB.leerDatos(m.folio);
+      const codigo = await codigoDe(datos);
+      await DB.actualizar(m.folio, { codigo, constancia_at: new Date().toISOString(), estado: 'habilitado' });
+      ok++;
+    } catch (e) { errores.push(`${m.folio}: ${e.message}`); }
+  }
+  await cargar();
+  fijarMsgGrupo(g.id, errores.length ? 'err' : 'ok', `Se generaron <b>${ok}</b> constancia(s).${errores.length ? ' No se pudieron: ' + errores.map(esc).join(' · ') : ''} Ahora puede descargarlas en un ZIP.`);
+}
+async function zipConstanciasGrupo(g, miembros){
+  const con = miembros.filter(m => m.codigo);
+  if (!con.length){ fijarMsgGrupo(g.id, 'err', 'Todavía no hay constancias emitidas en este grupo.'); return; }
+  const archivos = [];
+  for (const [i, m] of con.entries()){
+    fijarMsgGrupo(g.id, 'info', `Preparando constancias… ${i + 1} de ${con.length}`, false);
+    const { datos, rec } = await recDeGrupo(g, m);
+    const png = await constanciaPNG(rec, datos.idioma);
+    archivos.push({ nombre: `Constancia-${m.folio}-${slugArchivo(m.titular)}.png`, datos: new Uint8Array(await png.arrayBuffer()) });
+  }
+  descargar(zipSinComprimir(archivos), `Constancias-${slugArchivo(g.nombre)}-${hoyISO()}.zip`);
+  fijarMsgGrupo(g.id, 'ok', `Se descargó el ZIP con <b>${con.length}</b> constancia(s).`);
+}
+// Actas de varios registros en un solo PDF (una página por persona, y la hoja del acudiente si es menor)
+async function actasPDFVarios(items){
+  const imagenes = await logosActaPDF(), paginas = [];
+  for (const [k, it] of items.entries()){
+    const f = horaColombia(it.datos.creado), numeroActa = `PUR-${f.yyyy}${f.mm}${f.dd}-${f.hh}${f.mi}`;
+    for (const [i, p] of (it.datos.personas || []).entries()){
+      const nf = p.firma ? `Firma${k}_${i}` : null;
+      if (nf) imagenes[nf] = await imagenParaPDF(p.firma, 600, 200);
+      let pg = null;
+      for (const tam of [9.4, 9.0, 8.6, 8.2, 7.8]){
+        const prueba = new PaginaPDF();
+        const fin = dibujarActa(prueba, it.datos, p, f, it.folio, numeroActa, nf, tam);
+        pg = prueba;
+        if (fin <= PH - 108) break;
+      }
+      paginas.push(pg);
+      if (p.acudiente){
+        const na = firmaValida(p.acudiente.firma) ? `FirmaAc${k}_${i}` : null;
+        if (na) imagenes[na] = await imagenParaPDF(p.acudiente.firma, 600, 200);
+        const pa = new PaginaPDF();
+        dibujarActaAcudiente(pa, it.datos, p, f, it.folio, numeroActa, na, 9.4);
+        paginas.push(pa);
+      }
+    }
+  }
+  paginas.forEach((pg, j) => pieActaPDF(pg, j + 1, paginas.length));
+  return pdfEnsamblar(paginas, imagenes);
+}
+async function actasGrupo(g, miembros){
+  if (!miembros.length){ fijarMsgGrupo(g.id, 'err', 'Este grupo todavía no tiene integrantes.'); return; }
+  const items = [];
+  for (const [i, m] of miembros.entries()){
+    fijarMsgGrupo(g.id, 'info', `Leyendo datos… ${i + 1} de ${miembros.length}`, false);
+    items.push({ datos: await DB.leerDatos(m.folio), folio: m.folio });
+  }
+  fijarMsgGrupo(g.id, 'info', 'Armando el PDF de las actas…', false);
+  const pdf = await actasPDFVarios(items);
+  descargar(pdf, `Actas-${slugArchivo(g.nombre)}-${hoyISO()}.pdf`);
+  fijarMsgGrupo(g.id, 'ok', `Se descargó el PDF con las actas de <b>${miembros.length}</b> persona(s).`);
+}
+// Listado del grupo para la entrada: una fila por persona con casilla para marcar quién ingresó
+async function listadoPDFGrupo(g, filas){
+  const L = 50, R = PW - 50, AN = R - L;
+  const imagenes = await logosParaPDF(), paginas = [];
+  const nueva = () => { const pg = new PaginaPDF(); paginas.push(pg); return pg; };
+  const pg0 = nueva();
+  let y = encabezadoPDF(pg0, 38, [{ t: CONFIG.organizacion.toUpperCase(), s: 9.5, bold: true }, { t: 'PUEBLO KOKONUKO | RESGUARDO INDÍGENA DE PURACÉ', s: 8.2 }, { t: `NIT: ${CONFIG.nit}`, s: 8.2 }]);
+  y = cajaTituloPDF(pg0, y, `LISTADO DEL GRUPO «${g.nombre.toUpperCase()}»`, [{ t: 'Operador: ', bold: true }, { t: g.operador_nombre || g.operador_email || '—' }, { t: '      Ingreso: ', bold: true }, { t: fechaIng(g.fecha_ingreso) }], 12);
+  const ctx = { pg: pg0, y, nueva: () => { ctx.pg = nueva(); ctx.y = 50; } };
+  const etq = tt => ({ t: tt, bold: true, fill: PDF_ETQ });
+  const gg = guiasDelGrupo(g);
+  tablaPDF(ctx, L, [112, 140, 100, AN - 352], [
+    [etq('Ruta o sitio'), { t: g.actividad || '—', span: 3 }],
+    [etq('Guía(s)'), { t: gg.length ? gg.map(x => x.nombre).join(', ') : 'Sin asignar', span: 3 }],
+    [etq('Guardia indígena'), { t: g.guardia_nombre || '—' }, etq('Personas'), { t: `${filas.length} de ${g.personas_esperadas}` }],
+  ], 9.2);
+  ctx.y += 12;
+  const cab = tt => ({ t: tt, bold: true, fill: PDF_TEXTO, color: '#ffffff' });
+  const corto = { recibido: 'Recibido', verificado: 'Verificado', constancia: 'Constancia', habilitado: 'Habilitado' };
+  const tabla = [[cab('#'), cab('Nombre'), cab('Documento'), cab('Teléfono'), cab('Folio'), cab('Estado'), cab('Ingresó')]];
+  filas.forEach((f, i) => { const fill = i % 2 ? PDF_FONDO : '#ffffff';
+    tabla.push([{ t: String(i + 1), fill }, { t: f.nombre, bold: true, fill }, { t: f.documento, fill }, { t: f.telefono, fill }, { t: f.folio, fill }, { t: corto[f.estado] || f.estado, fill }, { t: '_____', fill, align: 'center' }]);
+  });
+  tablaPDF(ctx, L, [24, 132, 82, 66, 90, 56, 45], tabla, 8.6);
+  paginas.forEach((p, k) => pieDePaginaPDF(p, k + 1, paginas.length, `${CONFIG.resguardo} — ${CONFIG.territorio}`));
+  return pdfEnsamblar(paginas, imagenes);
+}
+async function listadoGrupo(g, miembros){
+  if (!miembros.length){ fijarMsgGrupo(g.id, 'err', 'Este grupo todavía no tiene integrantes.'); return; }
+  const filas = [];
+  for (const [i, m] of miembros.entries()){
+    fijarMsgGrupo(g.id, 'info', `Leyendo datos… ${i + 1} de ${miembros.length}`, false);
+    const d = await DB.leerDatos(m.folio), p = (d && d.personas && d.personas[0]) || {};
+    filas.push({ nombre: p.nombre || m.titular, documento: `${DOC_NOMBRE[p.docTipo] || p.docTipo || ''} ${p.docNumero || ''}`.trim(), telefono: p.telefono || m.contacto || '', folio: m.folio, estado: m.estado });
+  }
+  descargar(await listadoPDFGrupo(g, filas), `Listado-${slugArchivo(g.nombre)}-${hoyISO()}.pdf`);
+  fijarMsgGrupo(g.id, 'ok', 'Se descargó el listado del grupo.');
+}
+async function accionGrupo(btn){
+  const id = Number(btn.closest('[data-gpanel]').dataset.gpanel), g = grupos.find(x => x.id === id);
+  if (!g) return;
+  leerUiGrupo(id);
+  const ui = uiGrupo.get(id), miembros = miembrosDe(id), op = btn.dataset.gacc;
+  btn.disabled = true;
+  try {
+    if (op === 'guias'){
+      await DB.rpc('asignar_guias_grupo', { p_grupo: id, p_guia_ids: [...ui.guias].map(Number), p_guardia: ui.guardia });
+      uiGrupo.delete(id);
+      fijarMsgGrupo(id, 'ok', 'Se guardaron los guías del grupo y se aplicaron a todos sus integrantes.');
+      await cargar();
+    } else if (op === 'verificar'){
+      const objetivo = miembros.filter(m => !m.codigo);
+      if (!objetivo.length){ fijarMsgGrupo(id, 'info', 'Todos los integrantes ya tienen constancia: no hay nada que verificar.'); return; }
+      await DB.actualizarVarios(objetivo.map(m => m.folio), { pago_verificado: ui.pago, condiciones_verificadas: ui.cond, estado: ui.pago && ui.cond ? 'verificado' : 'recibido' });
+      uiGrupo.delete(id);
+      fijarMsgGrupo(id, 'ok', `Se aplicó a <b>${objetivo.length}</b> integrante(s): pago ${ui.pago ? 'verificado' : 'sin verificar'}, condiciones ${ui.cond ? 'verificadas' : 'sin verificar'}.`);
+      await cargar();
+    }
+    else if (op === 'emitir') await emitirGrupo(g, miembros);
+    else if (op === 'zip') await zipConstanciasGrupo(g, miembros);
+    else if (op === 'actas') await actasGrupo(g, miembros);
+    else if (op === 'listado') await listadoGrupo(g, miembros);
+  } catch (e) { fijarMsgGrupo(id, 'err', esc(e.message)); }
+  finally { btn.disabled = false; }
+}
+
 /* ---------- Grupos de operadores turísticos ---------- */
 // El Cabildo puede reabrir un grupo que el operador ya envió (por ejemplo, si faltó alguien)
 async function reabrirGrupo(id){
@@ -5179,13 +5399,16 @@ function pintarPortal(){
     return `<div class="pt-grupo" data-id="${esc(String(g.id))}">
       <div class="acciones" style="justify-content:space-between;align-items:flex-start">
         <div><b style="font-size:17px">${esc(g.nombre)}</b> <span class="estado ${abierto ? 'c' : 'g'}">${abierto ? 'Abierto: recibiendo registros' : 'Enviado al Cabildo'}</span>
-          <div class="dato" style="text-transform:none;margin-top:4px">Ingreso ${fechaIng(g.fecha_ingreso)} · ${esc(g.actividad || 'sin ruta indicada')}</div></div>
+          <div class="dato" style="text-transform:none;margin-top:4px">Ingreso ${fechaIng(g.fecha_ingreso)} · ${esc(g.actividad || 'sin ruta indicada')}</div>
+          ${g.guias_nombres ? `<div class="dato" style="text-transform:none">Guía(s) asignado(s): ${esc(g.guias_nombres)}${g.guardia_nombre ? ' · Guardia: ' + esc(g.guardia_nombre) : ''}</div>` : ''}</div>
         <div style="text-align:right"><div style="font-size:22px;font-weight:700">${g.registradas} de ${g.personas_esperadas}</div><div class="dato">registrados</div></div>
       </div>
       ${abierto ? `<div class="pt-enlace"><input type="text" readonly value="${esc(url)}" aria-label="Enlace del grupo"><button class="btn sec" type="button" data-pt="copiar">Copiar enlace</button><button class="btn wa" type="button" data-pt="wa">Compartir por WhatsApp</button></div>
         <div style="display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap"><canvas class="pt-qr" data-url="${esc(url)}" width="400" height="400" style="width:120px;height:120px;border:1px solid var(--linea);border-radius:8px"></canvas>
-        <p class="nota-p" style="margin:0;flex:1 1 220px">Comparta el enlace con su grupo, o muestre este QR. Cada persona se registra y firma su propia acta.${lleno ? ' <b>El grupo ya está completo.</b>' : ''}</p></div>`
-        : '<p class="nota-p" style="margin-top:10px">Este grupo ya está en el Cabildo. Si falta alguien, pida al Cabildo que lo reabra.</p>'}
+        <p class="nota-p" style="margin:0;flex:1 1 220px">Comparta el enlace con su grupo, o muestre este QR. Cada persona se registra y firma su propia acta.${lleno ? ' <b>El grupo ya está completo.</b>' : ''}</p></div>
+        <div class="acciones" style="margin-top:10px"><input type="text" data-ptref maxlength="120" placeholder="Referencia del pago (consignación o transferencia)" style="flex:1 1 280px"><input type="number" data-ptval min="0" placeholder="Valor total pagado" style="flex:0 1 180px"></div>
+        <p class="nota-p" style="margin:4px 0 0">Si ya pagó por todo el grupo, anótelo aquí antes de enviar: el Cabildo lo verá junto al grupo.</p>`
+        : `<p class="nota-p" style="margin-top:10px">Este grupo ya está en el Cabildo.${(g.pago_referencia || g.pago_valor != null) ? ` Pago informado: <b>${esc(g.pago_referencia || '—')}</b>${g.pago_valor != null ? ' · <b>' + esc(dinero(g.pago_valor)) + '</b>' : ''}.` : ''} Si falta alguien, pida al Cabildo que lo reabra.</p>`}
       <div class="acciones" style="margin-top:10px">
         <button class="btn sec" type="button" data-pt="miembros">${ptAbiertos.has(g.id) ? 'Ocultar integrantes' : 'Ver integrantes'}</button>
         ${abierto ? `<button class="btn sec" type="button" data-pt="numero">Cambiar número de personas</button><button class="btn" type="button" data-pt="enviar" ${g.registradas < 1 ? 'disabled title="Todavía no se ha registrado nadie"' : ''}>Enviar al Cabildo</button>` : ''}
@@ -5234,7 +5457,8 @@ async function accionPt(btn){
       await cargarPortal();
     } else if (op === 'enviar'){
       if (!confirm(`¿Enviar el grupo «${g.nombre}» al Cabildo con ${g.registradas} persona(s) registrada(s)?\n\nDespués de enviarlo, el enlace deja de recibir registros.`)) return;
-      await DB.rpc('enviar_grupo', { p_grupo: id });
+      const tarjeta = btn.closest('.pt-grupo'), ref = tarjeta.querySelector('[data-ptref]'), val = tarjeta.querySelector('[data-ptval]');
+      await DB.rpc('enviar_grupo', { p_grupo: id, p_pago_referencia: ref ? ref.value.trim() : '', p_pago_valor: val && val.value !== '' ? Number(val.value) : null });
       avisoMsg(m, 'ok', `El grupo <b>${esc(g.nombre)}</b> fue enviado al Cabildo. Aparecerá en su panel para revisión.`);
       await cargarPortal();
     }
@@ -5475,6 +5699,11 @@ function init(){
   $('#btnCsvEliminaciones').onclick = exportarEliminaciones;
   $('#btnGenClave').onclick = () => { $('#opClave').value = generarClave(); };
   $('#btnCrearOp').onclick = crearOperador;
+  const ayudaRol = () => { $('#opRolAyuda').innerHTML = {
+    operador: '<b>Operador del Cabildo:</b> ve y gestiona <b>todos</b> los registros del Cabildo. No crea usuarios ni elimina registros.',
+    admin: '<b>Administrador:</b> todo lo del operador, y además crea usuarios y elimina registros.',
+    turistico: '<b>Operador turístico:</b> es externo al Cabildo. <b>Solo ve sus propios grupos</b>, nunca los registros de otras personas.' }[$('#opRol').value] || ''; };
+  $('#opRol').addEventListener('change', ayudaRol); ayudaRol();
   $('#tbOperadores').addEventListener('click', e => { const b = e.target.closest('button[data-op]'); if (b) accionOperador(b); });
   $$('.filtros button').forEach(b => b.onclick = () => {
     filtro = b.dataset.filtro;
@@ -5487,10 +5716,14 @@ function init(){
     if (b){ verActa(b.dataset.acta); return; }
     const rb = e.target.closest('[data-reabrir]');
     if (rb){ reabrirGrupo(Number(rb.dataset.reabrir)); return; }
+    const ga = e.target.closest('[data-gacc]');
+    if (ga){ accionGrupo(ga); return; }
+    if (e.target.closest('[data-gpanel]')) return;   // clic dentro del panel del grupo: no abre ni cierra nada
     const tg = e.target.closest('tr[data-grupo]');
     if (tg){ const id = Number(tg.dataset.grupo); if (gruposAbiertos.has(id)) gruposAbiertos.delete(id); else gruposAbiertos.add(id); pintarLista(); return; }
     const tr = e.target.closest('tr[data-folio]'); if (tr) abrirDetalle(tr.dataset.folio);
   });
+  ['change', 'input'].forEach(ev => $('#tbRegistros').addEventListener(ev, e => { const p = e.target.closest('[data-gpanel]'); if (p) leerUiGrupo(Number(p.dataset.gpanel)); }));
   $('#dlgCerrar').onclick = () => $('#dlg').close();
   // Al cerrar el detalle (botón o tecla Esc) se guarda lo pendiente del guía y el guardia y se refresca la lista
   $('#dlg').addEventListener('close', () => { guardarGuiaSilencioso().then(cargar).catch(() => {}); });
