@@ -79,6 +79,9 @@ button{font:inherit;cursor:pointer}
 .pad{display:block;width:100%;height:150px;background:#fff;border:1.5px dashed #b9b09c;border-radius:10px;touch-action:none}
 .firma-head{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-size:14px;font-weight:600}
 .persona-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.acud{margin-top:16px;padding:14px;border:1.5px solid #e0a400;border-radius:12px;background:#fff8e6}
+.acud h4{margin:0 0 6px;font-size:16px}
+.acud .acud-aviso{font-size:14px;line-height:1.45;margin:0 0 10px;color:#5b4a1a}
 .msg{display:none;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
 .msg.err{display:block;background:#fdecea;color:#7a1b15;border:1px solid #f1b8b2}
 .msg.ok{display:block;background:#edf7e3;color:#2f5a12;border:1px solid #c5e3a4}
@@ -2608,6 +2611,9 @@ const T = {
     leg6: 'La versión en español de esta acta es el texto oficial.',
     acepto: 'Leí y acepto el acta. Cada persona registrada firma en su propio recuadro.',
     'btn.generar': 'Generar constancia', 'msg.generando': 'Generando…',
+    'ac.titulo': 'Acudiente o adulto responsable', 'ac.aviso': 'Esta persona es menor de 18 años. Un adulto responsable debe llenar estos datos y firmar.',
+    'ac.nombre': 'Nombre completo del acudiente *', 'ac.docNumero': 'Número de documento del acudiente *', 'ac.parentesco': 'Parentesco (madre, padre, tutor…) *', 'ac.firma': 'Firma del acudiente *',
+    'err.acNombre': 'nombre del acudiente.', 'err.acDoc': 'documento del acudiente no válido.', 'err.acParentesco': 'parentesco del acudiente.', 'err.acFirma': 'falta la firma del acudiente.',
     'p.titulo': 'Datos de la persona', 'p.integrante': 'Integrante {n}', 'p.quitar': 'Quitar', 'p.borrarFirma': 'Borrar firma', 'p.firma': 'Firma *',
     'f.nombre': 'Nombre completo *', 'f.docTipo': 'Tipo de documento *', 'f.docNumero': 'Número de documento *', 'f.edad': 'Edad *',
     'f.telefono': 'Teléfono de contacto *', 'f.residencia': 'Lugar de residencia / dirección', 'f.emNombre': 'Contacto de emergencia (nombre) *',
@@ -2673,6 +2679,9 @@ const T = {
     leg6: 'The Spanish version of this agreement is the official text.',
     acepto: 'I have read and accept the agreement. Each registered person signs in their own box.',
     'btn.generar': 'Generate certificate', 'msg.generando': 'Generating…',
+    'ac.titulo': 'Guardian or responsible adult', 'ac.aviso': 'This person is under 18. A responsible adult must fill in these details and sign.',
+    'ac.nombre': 'Guardian’s full name *', 'ac.docNumero': 'Guardian’s document number *', 'ac.parentesco': 'Relationship (mother, father, legal guardian…) *', 'ac.firma': 'Guardian’s signature *',
+    'err.acNombre': 'guardian’s name.', 'err.acDoc': 'guardian’s document number is not valid.', 'err.acParentesco': 'guardian’s relationship.', 'err.acFirma': 'guardian’s signature is missing.',
     'p.titulo': 'Person details', 'p.integrante': 'Member {n}', 'p.quitar': 'Remove', 'p.borrarFirma': 'Clear signature', 'p.firma': 'Signature *',
     'f.nombre': 'Full name *', 'f.docTipo': 'Document type *', 'f.docNumero': 'Document number *', 'f.edad': 'Age *',
     'f.telefono': 'Contact phone *', 'f.residencia': 'Place of residence / address', 'f.emNombre': 'Emergency contact (name) *',
@@ -2738,6 +2747,9 @@ const T = {
     leg6: 'La version espagnole de cet acte est le texte officiel.',
     acepto: 'J\'ai lu et j\'accepte l\'acte. Chaque personne enregistrée signe dans son propre cadre.',
     'btn.generar': 'Générer l\'attestation', 'msg.generando': 'Génération…',
+    'ac.titulo': 'Représentant légal ou adulte responsable', 'ac.aviso': 'Cette personne a moins de 18 ans. Un adulte responsable doit remplir ces informations et signer.',
+    'ac.nombre': 'Nom complet du représentant *', 'ac.docNumero': 'Numéro de document du représentant *', 'ac.parentesco': 'Lien de parenté (mère, père, tuteur…) *', 'ac.firma': 'Signature du représentant *',
+    'err.acNombre': 'nom du représentant.', 'err.acDoc': 'le document du représentant n’est pas valide.', 'err.acParentesco': 'lien de parenté du représentant.', 'err.acFirma': 'la signature du représentant est manquante.',
     'p.titulo': 'Détails de la personne', 'p.integrante': 'Membre {n}', 'p.quitar': 'Supprimer', 'p.borrarFirma': 'Effacer la signature', 'p.firma': 'Signature *',
     'f.nombre': 'Nom complet *', 'f.docTipo': 'Type de document *', 'f.docNumero': 'Numéro de document *', 'f.edad': 'Âge *',
     'f.telefono': 'Téléphone de contact *', 'f.residencia': 'Lieu de résidence / adresse', 'f.emNombre': 'Contact d\'urgence (nom) *',
@@ -2803,6 +2815,9 @@ const T = {
     leg6: 'A versão em espanhol deste termo é o texto oficial.',
     acepto: 'Li e aceito o termo. Cada pessoa registada assina no seu próprio campo.',
     'btn.generar': 'Gerar declaração', 'msg.generando': 'A gerar…',
+    'ac.titulo': 'Responsável ou adulto responsável', 'ac.aviso': 'Esta pessoa tem menos de 18 anos. Um adulto responsável deve preencher estes dados e assinar.',
+    'ac.nombre': 'Nome completo do responsável *', 'ac.docNumero': 'Número do documento do responsável *', 'ac.parentesco': 'Parentesco (mãe, pai, tutor…) *', 'ac.firma': 'Assinatura do responsável *',
+    'err.acNombre': 'nome do responsável.', 'err.acDoc': 'documento do responsável não válido.', 'err.acParentesco': 'parentesco do responsável.', 'err.acFirma': 'falta a assinatura do responsável.',
     'p.titulo': 'Dados da pessoa', 'p.integrante': 'Integrante {n}', 'p.quitar': 'Remover', 'p.borrarFirma': 'Apagar assinatura', 'p.firma': 'Assinatura *',
     'f.nombre': 'Nome completo *', 'f.docTipo': 'Tipo de documento *', 'f.docNumero': 'Número do documento *', 'f.edad': 'Idade *',
     'f.telefono': 'Telefone de contacto *', 'f.residencia': 'Local de residência / endereço', 'f.emNombre': 'Contacto de emergência (nome) *',
@@ -2868,6 +2883,9 @@ const T = {
     leg6: 'Die spanische Fassung dieser Erklärung ist der verbindliche Text.',
     acepto: 'Ich habe die Erklärung gelesen und akzeptiere sie. Jede registrierte Person unterschreibt in ihrem eigenen Feld.',
     'btn.generar': 'Bescheinigung erstellen', 'msg.generando': 'Wird erstellt…',
+    'ac.titulo': 'Erziehungsberechtigte oder verantwortliche erwachsene Person', 'ac.aviso': 'Diese Person ist unter 18 Jahre alt. Eine verantwortliche erwachsene Person muss diese Angaben ausfüllen und unterschreiben.',
+    'ac.nombre': 'Vollständiger Name der erziehungsberechtigten Person *', 'ac.docNumero': 'Dokumentnummer der erziehungsberechtigten Person *', 'ac.parentesco': 'Verwandtschaft (Mutter, Vater, Vormund …) *', 'ac.firma': 'Unterschrift der erziehungsberechtigten Person *',
+    'err.acNombre': 'Der Name der erziehungsberechtigten Person fehlt.', 'err.acDoc': 'Das Dokument der erziehungsberechtigten Person ist ungültig.', 'err.acParentesco': 'Die Verwandtschaft fehlt.', 'err.acFirma': 'Die Unterschrift der erziehungsberechtigten Person fehlt.',
     'p.titulo': 'Angaben zur Person', 'p.integrante': 'Teilnehmer {n}', 'p.quitar': 'Entfernen', 'p.borrarFirma': 'Unterschrift löschen', 'p.firma': 'Unterschrift *',
     'f.nombre': 'Vollständiger Name *', 'f.docTipo': 'Dokumentart *', 'f.docNumero': 'Dokumentnummer *', 'f.edad': 'Alter *',
     'f.telefono': 'Kontakttelefon *', 'f.residencia': 'Wohnort / Adresse', 'f.emNombre': 'Notfallkontakt (Name) *',
@@ -4038,6 +4056,50 @@ function dibujarActa(pg, d, p, f, folio, numeroActa, nombreFirma, tam){
   return y + hFirma;
 }
 
+// Hoja adicional para un menor de edad: datos del acudiente, declaración y su firma
+function dibujarActaAcudiente(pg, d, p, f, folio, numeroActa, nombreFirmaAc, tam){
+  const L = 50, R = PW - 50, AN = R - L;
+  const txt = (v, alt = '—') => (v && String(v).trim()) ? String(v).trim() : alt;
+  const ac = p.acudiente || {};
+  const etq = t => ({ t, bold: true, fill: PDF_ETQ });
+  let y = encabezadoActaPDF(pg, 36);
+  y = cajaTituloPDF(pg, y, 'ANEXO DEL ACTA DE CORRESPONSABILIDAD: ACUDIENTE RESPONSABLE DEL MENOR DE EDAD',
+    [{ t: 'Acta N°: ', bold: true }, { t: numeroActa }, { t: '      Folio: ', bold: true }, { t: folio }]);
+  const anchos = [104, 184, 66, AN - 104 - 184 - 66];
+
+  y = seccionPDF(pg, y, 'A. MENOR DE EDAD');
+  const ctx = { pg, y };
+  tablaPDF(ctx, L, anchos, [
+    [etq('Nombres y Apellidos'), { t: txt(p.nombre), bold: true }, etq('Edad'), { t: p.edad ? `${p.edad} años` : '—' }],
+    [etq('Documento Identidad'), { t: `${p.docTipo || 'CC'} N° ${txt(p.docNumero)}`, span: 3 }],
+  ], tam);
+  y = ctx.y + 12;
+
+  y = seccionPDF(pg, y, 'B. ACUDIENTE O ADULTO RESPONSABLE');
+  const ctx2 = { pg, y };
+  tablaPDF(ctx2, L, anchos, [
+    [etq('Nombres y Apellidos'), { t: txt(ac.nombre), bold: true, span: 3 }],
+    [etq('Documento Identidad'), { t: `${ac.docTipo || 'CC'} N° ${txt(ac.docNumero)}` }, etq('Parentesco'), { t: txt(ac.parentesco) }],
+  ], tam);
+  y = ctx2.y + 12;
+
+  y = seccionPDF(pg, y, 'C. DECLARACIÓN DEL ACUDIENTE');
+  y = pg.parrafo(`Yo, ${txt(ac.nombre)}, identificado(a) con ${ac.docTipo || 'CC'} N° ${txt(ac.docNumero)}, en calidad de ${txt(ac.parentesco)} de ${txt(p.nombre)}, menor de edad, declaro que he leído y acepto el acta de corresponsabilidad suscrita por el menor, autorizo su ingreso y su participación en las actividades turísticas dentro del Territorio Ancestral de la Comunidad Indígena de Puracé, y asumo la responsabilidad por su cuidado y su comportamiento durante la visita.`, L, y, AN, tam + 0.4, { interlineado: 1.45 }) + 12;
+
+  y = seccionPDF(pg, y, 'D. FIRMA DEL ACUDIENTE');
+  const hFirma = 78, partido = L + AN * 0.62;
+  pg.rect(L, y, AN, hFirma, { fill: '#ffffff', stroke: PDF_LINEA, lw: 0.6 });
+  pg.linea(partido, y + 8, partido, y + hFirma - 8, PDF_LINEA, 0.6);
+  if (nombreFirmaAc) pg.imagen(nombreFirmaAc, L + 12, y + 7, 150, 50);
+  else pg.texto('[Sin firma registrada]', L + 12, y + 34, tam, { color: PDF_GRIS });
+  pg.texto(txt(ac.nombre), L + 12, y + hFirma - 21, tam + 0.6, { bold: true });
+  pg.texto(`${ac.docTipo || 'CC'} ${txt(ac.docNumero)}  ·  Día ${f.dd} / Mes ${f.mm} / Año ${f.yyyy}`, L + 12, y + hFirma - 9, tam - 0.6, { color: PDF_GRIS });
+  pg.texto('Folio del registro', partido + 12, y + 20, 7.6, { color: PDF_GRIS });
+  pg.texto(folio, partido + 12, y + 35, 10.4, { bold: true, color: PDF_AZUL });
+  pg.parrafo('Hoja adicional del acta de este menor de edad. Tiene validez como firma electrónica.', partido + 12, y + 44, R - partido - 24, 7.6, { color: PDF_GRIS, interlineado: 1.3 });
+  return y + hFirma;
+}
+
 async function actaPDF(datos, folio){
   const f = horaColombia(datos.creado);
   const numeroActa = `PUR-${f.yyyy}${f.mm}${f.dd}-${f.hh}${f.mi}`;
@@ -4056,6 +4118,13 @@ async function actaPDF(datos, folio){
       if (fin <= PH - 108) break;   // deja sitio abajo para los tres logos del pie
     }
     paginas.push(pg);
+    if (p.acudiente){
+      const nombreFirmaAc = p.acudiente.firma ? `FirmaAc${i}` : null;
+      if (nombreFirmaAc) imagenes[nombreFirmaAc] = await imagenParaPDF(p.acudiente.firma, 600, 200);
+      const pa = new PaginaPDF();
+      dibujarActaAcudiente(pa, datos, p, f, folio, numeroActa, nombreFirmaAc, 9.4);
+      paginas.push(pa);
+    }
   }
   paginas.forEach((pg, k) => pieActaPDF(pg, k + 1, paginas.length));
   return pdfEnsamblar(paginas, imagenes);
@@ -4095,7 +4164,7 @@ async function reciboPDF(core, fila){
   const filas = [[cab('#'), cab(t('c.th.nombre')), cab(t('c.th.doc')), cab(t('c.th.tel'))]];
   core.personas.forEach((p, i) => filas.push([
     { t: String(i + 1), fill: i % 2 ? PDF_FONDO : '#ffffff' },
-    { t: p.nombre || '—', bold: true, fill: i % 2 ? PDF_FONDO : '#ffffff' },
+    { t: (p.nombre || '—') + (p.acudiente ? `  (${t('ac.titulo')}: ${p.acudiente.nombre || '—'})` : ''), bold: true, fill: i % 2 ? PDF_FONDO : '#ffffff' },
     { t: `${p.docTipo || ''} ${p.docNumero || ''}`.trim(), fill: i % 2 ? PDF_FONDO : '#ffffff' },
     { t: p.telefono || '—', fill: i % 2 ? PDF_FONDO : '#ffffff' },
   ]));
@@ -4123,7 +4192,7 @@ async function reciboPDF(core, fila){
    FORMULARIO DEL VISITANTE
    ============================================================ */
 let vista = 'reg', parametroVerif = '', nextId = 1, ultimo = null, tipo = 'individual';
-const pads = new Map();
+const pads = new Map(), padsAc = new Map();   // firma de cada persona y firma de su acudiente (si es menor)
 
 /* ---------- Firma (canvas) ---------- */
 function FirmaPad(cv){
@@ -4169,7 +4238,21 @@ function personaHTML(){
       <label class="full"><span data-i18n="f.salud">Condiciones de salud, alergias u observaciones</span><textarea data-f="salud" rows="2" maxlength="400"></textarea></label>
     </div>
     <div class="firma-head"><span data-i18n="p.firma">Firma *</span><button type="button" class="link" data-act="limpiar" data-i18n="p.borrarFirma">Borrar firma</button></div>
-    <canvas class="pad" data-f="firma"></canvas>`;
+    <canvas class="pad" data-f="firma"></canvas>
+    <div class="acud hidden" data-acud>
+      <h4 data-i18n="ac.titulo">Acudiente o adulto responsable</h4>
+      <p class="acud-aviso" data-i18n="ac.aviso">Esta persona es menor de 18 años. Un adulto responsable debe llenar estos datos y firmar.</p>
+      <div class="grid">
+        <label class="full"><span data-i18n="ac.nombre">Nombre completo del acudiente *</span><input data-f="acNombre" maxlength="120" autocomplete="off"></label>
+        <div class="tri">
+          <label><span data-i18n="f.docTipo">Tipo de documento *</span><select data-f="acDocTipo">${opciones}</select></label>
+          <label><span data-i18n="ac.docNumero">Número de documento del acudiente *</span><input data-f="acDocNumero" inputmode="numeric" maxlength="20" autocomplete="off"></label>
+          <label><span data-i18n="ac.parentesco">Parentesco (madre, padre, tutor…) *</span><input data-f="acParentesco" maxlength="40" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="firma-head"><span data-i18n="ac.firma">Firma del acudiente *</span><button type="button" class="link" data-act="limpiarAc" data-i18n="p.borrarFirma">Borrar firma</button></div>
+      <canvas class="pad" data-f="acFirma"></canvas>
+    </div>`;
 }
 
 function agregarPersona(){
@@ -4180,12 +4263,21 @@ function agregarPersona(){
   $('#listaPersonas').appendChild(card);
   pads.set(id, FirmaPad(card.querySelector('canvas')));
   card.querySelector('[data-act="limpiar"]').onclick = () => pads.get(id).limpiar();
+  padsAc.set(id, FirmaPad(card.querySelector('canvas[data-f="acFirma"]')));
+  card.querySelector('[data-act="limpiarAc"]').onclick = () => padsAc.get(id).limpiar();
+  card.querySelector('[data-f="edad"]').addEventListener('input', () => actualizarAcudiente(card));
   card.querySelector('[data-act="quitar"]').onclick = () => quitarPersona(card);
   aplicarIdioma(card);
   renumerar();
   return card;
 }
-function quitarPersona(card){ pads.delete(Number(card.dataset.id)); card.remove(); renumerar(); }
+function quitarPersona(card){ pads.delete(Number(card.dataset.id)); padsAc.delete(Number(card.dataset.id)); card.remove(); renumerar(); }
+// Menor de edad: pide los datos y la firma de un acudiente
+const esMenor = edad => /^\d{1,3}$/.test(String(edad).trim()) && Number(edad) < 18;
+function actualizarAcudiente(card){
+  const menor = esMenor(card.querySelector('[data-f="edad"]').value);
+  card.querySelector('[data-acud]').classList.toggle('hidden', !menor);
+}
 function renumerar(){
   const cards = $$('.persona', $('#listaPersonas'));
   cards.forEach((c, i) => {
@@ -4206,6 +4298,15 @@ function setTipo(nuevo){
 }
 
 function leerPersona(card){
+  const out = leerPersonaBase(card);
+  if (esMenor(out.edad)){
+    const g = f => card.querySelector(`[data-f="${f}"]`).value.trim();
+    const pa = padsAc.get(Number(card.dataset.id));
+    out.acudiente = { nombre: g('acNombre'), docTipo: g('acDocTipo'), docNumero: g('acDocNumero'), parentesco: g('acParentesco'), firma: pa.png(), firmaVacia: pa.vacia() };
+  }
+  return out;
+}
+function leerPersonaBase(card){
   const g = f => card.querySelector(`[data-f="${f}"]`).value.trim();
   const pad = pads.get(Number(card.dataset.id));
   return {
@@ -4235,6 +4336,13 @@ function validar(){
     campo('emNombre', p.emNombre.length >= 3, 'err.emNombre');
     campo('emTelefono', telValido(p.emTelefono), 'err.emTelefono');
     if (p.firmaVacia) marcar(card.querySelector('canvas'), pre + t('err.firma'));
+    if (p.acudiente){
+      const ac = p.acudiente;
+      campo('acNombre', ac.nombre.length >= 3, 'err.acNombre');
+      campo('acDocNumero', /^[0-9A-Za-z.\- ]{4,20}$/.test(ac.docNumero), 'err.acDoc');
+      campo('acParentesco', ac.parentesco.length >= 3, 'err.acParentesco');
+      if (ac.firmaVacia) marcar(card.querySelector('canvas[data-f="acFirma"]'), pre + t('err.acFirma'));
+    }
   });
   if (!$('#acepto').checked) marcar($('#acepto'), t('err.acepto'));
   return errs;
@@ -4261,7 +4369,7 @@ async function enviar(){
       fechaIngreso: $('#fechaIngreso').value,
       actividad: $('#actividad').value.trim(),
       lider: tipo === 'grupo' ? { nombre: $('#liderNombre').value.trim(), telefono: $('#liderTelefono').value.trim() } : null,
-      personas: $$('.persona').map(c => { const p = leerPersona(c); delete p.firmaVacia; return p; }),
+      personas: $$('.persona').map(c => { const p = leerPersona(c); delete p.firmaVacia; if (p.acudiente) delete p.acudiente.firmaVacia; return p; }),
       idioma: lang
     };
     const fila = filaDesdeCore(core, null, 'recibido');

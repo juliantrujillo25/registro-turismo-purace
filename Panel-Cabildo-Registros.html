@@ -4073,6 +4073,50 @@ function dibujarActa(pg, d, p, f, folio, numeroActa, nombreFirma, tam){
   return y + hFirma;
 }
 
+// Hoja adicional para un menor de edad: datos del acudiente, declaración y su firma
+function dibujarActaAcudiente(pg, d, p, f, folio, numeroActa, nombreFirmaAc, tam){
+  const L = 50, R = PW - 50, AN = R - L;
+  const txt = (v, alt = '—') => (v && String(v).trim()) ? String(v).trim() : alt;
+  const ac = p.acudiente || {};
+  const etq = t => ({ t, bold: true, fill: PDF_ETQ });
+  let y = encabezadoActaPDF(pg, 36);
+  y = cajaTituloPDF(pg, y, 'ANEXO DEL ACTA DE CORRESPONSABILIDAD: ACUDIENTE RESPONSABLE DEL MENOR DE EDAD',
+    [{ t: 'Acta N°: ', bold: true }, { t: numeroActa }, { t: '      Folio: ', bold: true }, { t: folio }]);
+  const anchos = [104, 184, 66, AN - 104 - 184 - 66];
+
+  y = seccionPDF(pg, y, 'A. MENOR DE EDAD');
+  const ctx = { pg, y };
+  tablaPDF(ctx, L, anchos, [
+    [etq('Nombres y Apellidos'), { t: txt(p.nombre), bold: true }, etq('Edad'), { t: p.edad ? `${p.edad} años` : '—' }],
+    [etq('Documento Identidad'), { t: `${p.docTipo || 'CC'} N° ${txt(p.docNumero)}`, span: 3 }],
+  ], tam);
+  y = ctx.y + 12;
+
+  y = seccionPDF(pg, y, 'B. ACUDIENTE O ADULTO RESPONSABLE');
+  const ctx2 = { pg, y };
+  tablaPDF(ctx2, L, anchos, [
+    [etq('Nombres y Apellidos'), { t: txt(ac.nombre), bold: true, span: 3 }],
+    [etq('Documento Identidad'), { t: `${ac.docTipo || 'CC'} N° ${txt(ac.docNumero)}` }, etq('Parentesco'), { t: txt(ac.parentesco) }],
+  ], tam);
+  y = ctx2.y + 12;
+
+  y = seccionPDF(pg, y, 'C. DECLARACIÓN DEL ACUDIENTE');
+  y = pg.parrafo(`Yo, ${txt(ac.nombre)}, identificado(a) con ${ac.docTipo || 'CC'} N° ${txt(ac.docNumero)}, en calidad de ${txt(ac.parentesco)} de ${txt(p.nombre)}, menor de edad, declaro que he leído y acepto el acta de corresponsabilidad suscrita por el menor, autorizo su ingreso y su participación en las actividades turísticas dentro del Territorio Ancestral de la Comunidad Indígena de Puracé, y asumo la responsabilidad por su cuidado y su comportamiento durante la visita.`, L, y, AN, tam + 0.4, { interlineado: 1.45 }) + 12;
+
+  y = seccionPDF(pg, y, 'D. FIRMA DEL ACUDIENTE');
+  const hFirma = 78, partido = L + AN * 0.62;
+  pg.rect(L, y, AN, hFirma, { fill: '#ffffff', stroke: PDF_LINEA, lw: 0.6 });
+  pg.linea(partido, y + 8, partido, y + hFirma - 8, PDF_LINEA, 0.6);
+  if (nombreFirmaAc) pg.imagen(nombreFirmaAc, L + 12, y + 7, 150, 50);
+  else pg.texto('[Sin firma registrada]', L + 12, y + 34, tam, { color: PDF_GRIS });
+  pg.texto(txt(ac.nombre), L + 12, y + hFirma - 21, tam + 0.6, { bold: true });
+  pg.texto(`${ac.docTipo || 'CC'} ${txt(ac.docNumero)}  ·  Día ${f.dd} / Mes ${f.mm} / Año ${f.yyyy}`, L + 12, y + hFirma - 9, tam - 0.6, { color: PDF_GRIS });
+  pg.texto('Folio del registro', partido + 12, y + 20, 7.6, { color: PDF_GRIS });
+  pg.texto(folio, partido + 12, y + 35, 10.4, { bold: true, color: PDF_AZUL });
+  pg.parrafo('Hoja adicional del acta de este menor de edad. Tiene validez como firma electrónica.', partido + 12, y + 44, R - partido - 24, 7.6, { color: PDF_GRIS, interlineado: 1.3 });
+  return y + hFirma;
+}
+
 async function actaPDF(datos, folio){
   const f = horaColombia(datos.creado);
   const numeroActa = `PUR-${f.yyyy}${f.mm}${f.dd}-${f.hh}${f.mi}`;
@@ -4091,6 +4135,13 @@ async function actaPDF(datos, folio){
       if (fin <= PH - 108) break;   // deja sitio abajo para los tres logos del pie
     }
     paginas.push(pg);
+    if (p.acudiente){
+      const nombreFirmaAc = firmaValida(p.acudiente.firma) ? `FirmaAc${i}` : null;
+      if (nombreFirmaAc) imagenes[nombreFirmaAc] = await imagenParaPDF(p.acudiente.firma, 600, 200);
+      const pa = new PaginaPDF();
+      dibujarActaAcudiente(pa, datos, p, f, folio, numeroActa, nombreFirmaAc, 9.4);
+      paginas.push(pa);
+    }
   }
   paginas.forEach((pg, k) => pieActaPDF(pg, k + 1, paginas.length));
   return pdfEnsamblar(paginas, imagenes);
@@ -4236,11 +4287,13 @@ function pintarDetalle(){
     <div class="scroll" style="max-height:none"><table class="tabla">
       <thead><tr><th>#</th><th>Nombre</th><th>Documento</th><th>Edad</th><th>Teléfono</th><th>Emergencia</th><th>Salud / observaciones</th><th>Firma</th></tr></thead>
       <tbody>${datos.personas.map((p, i) => `<tr>
-        <td>${i + 1}</td><td><b>${esc(p.nombre)}</b><div class="dato" style="text-transform:none">${esc(p.residencia)}</div></td>
+        <td>${i + 1}</td><td><b>${esc(p.nombre)}</b><div class="dato" style="text-transform:none">${esc(p.residencia)}</div>
+          ${p.acudiente ? `<div style="margin-top:6px;font-size:13px"><b>Menor de edad.</b> Acudiente: ${esc(p.acudiente.nombre)} · ${esc(DOC_NOMBRE[p.acudiente.docTipo] || p.acudiente.docTipo)} ${esc(p.acudiente.docNumero)} · ${esc(p.acudiente.parentesco)}</div>` : ''}</td>
         <td>${esc(DOC_NOMBRE[p.docTipo] || p.docTipo)} ${esc(p.docNumero)}</td><td>${esc(p.edad)}</td>
         <td>${esc(p.telefono)}</td><td>${esc(p.emNombre)}<br>${esc(p.emTelefono)}</td>
         <td>${esc(p.salud) || '—'}</td>
-        <td>${firmaValida(p.firma) ? `<img class="firma-img" src="${esc(p.firma)}" alt="Firma">` : (p.firma ? 'Firma no válida' : '—')}</td></tr>`).join('')}
+        <td>${firmaValida(p.firma) ? `<img class="firma-img" src="${esc(p.firma)}" alt="Firma">` : (p.firma ? 'Firma no válida' : '—')}
+          ${p.acudiente ? `<div class="dato" style="margin-top:8px">Firma del acudiente</div>${firmaValida(p.acudiente.firma) ? `<img class="firma-img" src="${esc(p.acudiente.firma)}" alt="Firma del acudiente">` : (p.acudiente.firma ? 'Firma no válida' : '—')}` : ''}</td></tr>`).join('')}
       </tbody></table></div>
 
     <div class="bloque">
@@ -4647,6 +4700,7 @@ async function exportarExcel(){
     ['Tel. emergencia', 16, 'centro'], ['Salud / observaciones', 30, 'texto'], ['Estado', 19, 'centro'],
     ['Código de verificación', 20, 'centro'], ['Pago verificado', 14, 'centro'], ['Condiciones verificadas', 20, 'centro'],
     ['Guía', 26, 'texto'], ['Guardia que acompaña', 28, 'texto'],
+    ['Acudiente (menor de edad)', 26, 'texto'], ['Documento del acudiente', 22, 'texto'], ['Parentesco', 16, 'texto'],
   ];
   const ultCol = colLetra(cols.length - 1);
   let xmlP = `<row r="1" ht="32" customHeight="1">${celda('A1', 'Consolidado de personas · Cabildo Indígena de Puracé', E.titulo)}</row>`;
@@ -4664,6 +4718,9 @@ async function exportarExcel(){
       f.p.residencia || '', f.p.emNombre || '', String(f.p.emTelefono ?? ''), f.p.salud || '',
       estadoTxt, f.r.codigo ? formatCodigo(f.r.codigo) : '', f.r.pago_verificado ? 'Sí' : 'No', f.r.condiciones_verificadas ? 'Sí' : 'No',
       f.r.guia_id ? nombreGuia(f.r.guia_id) : '', f.r.guardia_nombre || '',
+      f.p.acudiente ? String(f.p.acudiente.nombre || '') : '',
+      f.p.acudiente ? `${DOC_NOMBRE[f.p.acudiente.docTipo] || f.p.acudiente.docTipo || ''} ${f.p.acudiente.docNumero ?? ''}`.trim() : '',
+      f.p.acudiente ? String(f.p.acudiente.parentesco || '') : '',
     ];
     const estilosFila = cols.map((c, j) => {
       if (j === 17) return estadoEst;
@@ -4777,7 +4834,7 @@ async function exportarExcel(){
 
 /* ---------- Exportar ---------- */
 async function exportarPersonas(){
-  const filas = [['Folio','Recibido','Fecha ingreso','Tipo','Actividad','Responsable grupo','Tel. responsable','N°','Nombre','Tipo documento','Número documento','Edad','Teléfono','Residencia','Contacto emergencia','Tel. emergencia','Salud / observaciones','Estado','Código verificación','Pago verificado','Condiciones verificadas']];
+  const filas = [['Folio','Recibido','Fecha ingreso','Tipo','Actividad','Responsable grupo','Tel. responsable','N°','Nombre','Tipo documento','Número documento','Edad','Teléfono','Residencia','Contacto emergencia','Tel. emergencia','Salud / observaciones','Estado','Código verificación','Pago verificado','Condiciones verificadas','Acudiente (menor de edad)','Documento del acudiente','Parentesco']];
   const todos = await DB.todos();
   todos.forEach(r => {
     const d = r.datos; if (!d) return;
@@ -4785,7 +4842,10 @@ async function exportarPersonas(){
       r.folio, fechaCorta(d.creado), fechaIng(d.fechaIngreso), d.tipo === 'grupo' ? 'Grupo' : 'Individual', d.actividad || '',
       d.lider?.nombre || '', d.lider?.telefono || '', i + 1, p.nombre, DOC_NOMBRE[p.docTipo] || p.docTipo, p.docNumero, p.edad,
       p.telefono, p.residencia || '', p.emNombre, p.emTelefono, p.salud || '',
-      ESTADO_TXT[r.estado] || r.estado, r.codigo ? formatCodigo(r.codigo) : '', r.pago_verificado ? 'Sí' : 'No', r.condiciones_verificadas ? 'Sí' : 'No'
+      ESTADO_TXT[r.estado] || r.estado, r.codigo ? formatCodigo(r.codigo) : '', r.pago_verificado ? 'Sí' : 'No', r.condiciones_verificadas ? 'Sí' : 'No',
+      p.acudiente ? p.acudiente.nombre || '' : '',
+      p.acudiente ? `${DOC_NOMBRE[p.acudiente.docTipo] || p.acudiente.docTipo || ''} ${p.acudiente.docNumero ?? ''}`.trim() : '',
+      p.acudiente ? p.acudiente.parentesco || '' : ''
     ]));
   });
   descargar(new Blob([csvTexto(filas)], { type: 'text/csv;charset=utf-8' }), `Consolidado-personas-${new Date().toISOString().slice(0, 10)}.csv`);
