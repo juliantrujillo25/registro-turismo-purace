@@ -313,6 +313,36 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       <div id="msgImp" class="msg" role="status"></div>
     </section>
 
+    <!-- 5. MI CUENTA (solo con base compartida) -->
+    <section class="card oculto" id="secCuenta">
+      <h2>5. Mi cuenta</h2>
+      <p class="nota-p" id="cuentaInfo"></p>
+      <div class="acciones">
+        <input type="password" id="ctaClave1" placeholder="Nueva clave (mínimo 10, con letras y números)" autocomplete="new-password" style="flex:1 1 260px">
+        <input type="password" id="ctaClave2" placeholder="Repita la nueva clave" autocomplete="new-password" style="flex:1 1 200px">
+        <button class="btn" id="btnCambiarClave" type="button">Cambiar mi clave</button>
+      </div>
+      <div id="msgCuenta" class="msg" role="status"></div>
+    </section>
+
+    <!-- 6. OPERADORES (solo administradores) -->
+    <section class="card oculto" id="secOperadores">
+      <h2>6. Operadores del panel</h2>
+      <p class="nota-p">Solo los administradores ven esta sección. El <b>administrador</b> crea y desactiva operadores; el <b>operador</b> trabaja con los registros pero no gestiona usuarios.</p>
+      <div class="acciones">
+        <input type="email" id="opCorreo" placeholder="Correo del nuevo operador" autocomplete="off" style="flex:1 1 240px">
+        <input type="text" id="opNombre" placeholder="Nombre (opcional)" maxlength="120" autocomplete="off" style="flex:1 1 180px">
+        <select id="opRol"><option value="operador">Operador</option><option value="admin">Administrador</option></select>
+      </div>
+      <div class="acciones">
+        <input type="text" id="opClave" placeholder="Clave temporal" autocomplete="off" style="flex:1 1 240px;font-family:ui-monospace,Consolas,monospace">
+        <button class="btn sec" id="btnGenClave" type="button">Generar clave</button>
+        <button class="btn" id="btnCrearOp" type="button">Crear operador</button>
+      </div>
+      <div id="msgOp" class="msg" role="status"></div>
+      <div class="scroll" style="max-height:none"><table class="tabla"><thead><tr><th>Operador</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbOperadores"></tbody></table></div>
+    </section>
+
     <!-- ENLACE Y QR DE REGISTRO + AFICHE -->
     <section class="card">
       <div class="qrbox">
@@ -3563,6 +3593,16 @@ const DB = {
     const { error } = await this.cliente.auth.signInWithPassword({ email: correo, password: clave });
     if (error) throw new Error(error.message);
   },
+  // Rol del usuario con sesión (fila de la tabla operadores). Sin base compartida: modo de prueba, sin roles.
+  async miOperador(){
+    if (!this.cliente) return { user_id: 'prueba', email: '', nombre: 'Modo de prueba', rol: 'admin', activo: true };
+    const { data: u } = await this.cliente.auth.getUser();
+    const id = u && u.user && u.user.id;
+    if (!id) return null;
+    const { data, error } = await this.cliente.from('operadores').select('user_id,email,nombre,rol,activo').eq('user_id', id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? { ...data, email: data.email || u.user.email } : null;
+  },
   async listarGuias(){
     if (this.cliente){
       const { data, error } = await this.cliente.from('guias').select('id,nombre,tarjeta_profesional,tipo').eq('activo', true).order('tipo').order('nombre');
@@ -4912,11 +4952,128 @@ async function importarArchivos(lista){
   aviso($('#msgImp'), out.alterados.length || out.invalidos.length ? 'err' : 'ok', html);
 }
 
+/* ---------- Cuenta y operadores (roles: administrador y operador) ---------- */
+let YO = null;   // usuario con sesión: { user_id, email, nombre, rol, activo }
+const claveOk = p => typeof p === 'string' && p.length >= 10 && p.length <= 72 && /[A-Za-z]/.test(p) && /\d/.test(p);
+const avisoMsg = (el, tipo, html) => { el.className = 'msg ' + tipo; el.innerHTML = html; };
+function generarClave(){
+  const todo = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const al = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+  for (;;){
+    let s = ''; for (let i = 0; i < 14; i++) s += todo[al(todo.length)];
+    if (/[A-Z]/.test(s) && /[a-z]/.test(s) && /\d/.test(s)) return s;
+  }
+}
+// La gestión de usuarios se hace en el servidor (función gestionar-operadores): la llave de administrador nunca está en la página
+async function llamarOperadores(cuerpo){
+  const { data, error } = await DB.cliente.functions.invoke('gestionar-operadores', { body: cuerpo });
+  if (error){
+    let msg = error.message || 'No se pudo completar la acción.';
+    try { if (error.context && typeof error.context.json === 'function'){ const j = await error.context.json(); if (j && j.error) msg = j.error; } } catch (e) {}
+    throw new Error(msg);
+  }
+  return data;
+}
+function pintarCuenta(){
+  if (DB.modo() !== 'supabase' || !YO) return;
+  $('#secCuenta').classList.remove('oculto');
+  $('#cuentaInfo').innerHTML = `Usuario: <b>${esc(YO.email)}</b> · Rol: <b>${YO.rol === 'admin' ? 'Administrador' : 'Operador'}</b>`;
+}
+async function cambiarMiClave(){
+  const a = $('#ctaClave1').value, b = $('#ctaClave2').value, m = $('#msgCuenta');
+  if (a !== b){ avisoMsg(m, 'err', 'Las dos claves no coinciden.'); return; }
+  if (!claveOk(a)){ avisoMsg(m, 'err', 'La clave debe tener entre 10 y 72 caracteres, con letras y números.'); return; }
+  try {
+    const { error } = await DB.cliente.auth.updateUser({ password: a });
+    if (error) throw new Error(error.message);
+    $('#ctaClave1').value = ''; $('#ctaClave2').value = '';
+    avisoMsg(m, 'ok', 'Su clave se cambió.');
+  } catch (e) { avisoMsg(m, 'err', 'No se pudo cambiar la clave: ' + esc(e.message)); }
+}
+let operadores = [];
+async function cargarOperadores(){
+  if (DB.modo() !== 'supabase' || !YO || YO.rol !== 'admin') return;
+  try {
+    operadores = (await llamarOperadores({ accion: 'listar' })).operadores || [];
+    pintarOperadores();
+  } catch (e) { avisoMsg($('#msgOp'), 'err', 'No se pudo leer la lista: ' + esc(e.message)); }
+}
+function pintarOperadores(){
+  $('#tbOperadores').innerHTML = operadores.map(o => {
+    const yoMismo = YO && o.user_id === YO.user_id;
+    return `<tr data-id="${esc(o.user_id)}">
+      <td><b>${esc(o.nombre) || '—'}</b><div class="dato" style="text-transform:none">${esc(o.email)}${yoMismo ? ' · (usted)' : ''}</div></td>
+      <td>${o.rol === 'admin' ? 'Administrador' : 'Operador'}</td>
+      <td>${o.activo ? 'Activo' : '<b>Desactivado</b>'}</td>
+      <td><div class="acciones">
+        ${yoMismo ? '' : `<button class="btn sec" type="button" data-op="estado">${o.activo ? 'Desactivar' : 'Activar'}</button>
+        <button class="btn sec" type="button" data-op="rol">${o.rol === 'admin' ? 'Pasar a operador' : 'Pasar a administrador'}</button>`}
+        <button class="btn sec" type="button" data-op="clave">Nueva clave</button>
+      </div></td></tr>`;
+  }).join('') || '<tr><td colspan="4">Sin operadores.</td></tr>';
+}
+async function crearOperador(){
+  const m = $('#msgOp');
+  const email = $('#opCorreo').value.trim(), nombre = $('#opNombre').value.trim(), rol = $('#opRol').value, clave = $('#opClave').value;
+  if (!email){ avisoMsg(m, 'err', 'Escriba el correo del nuevo operador.'); return; }
+  if (!claveOk(clave)){ avisoMsg(m, 'err', 'La clave temporal debe tener entre 10 y 72 caracteres, con letras y números. Pulse "Generar clave" si quiere una.'); return; }
+  const btn = $('#btnCrearOp'); btn.disabled = true;
+  try {
+    await llamarOperadores({ accion: 'crear', email, nombre, rol, password: clave });
+    avisoMsg(m, 'ok', `Se creó <b>${esc(email)}</b>. Entréguele esta clave temporal: <span class="codigo">${esc(clave)}</span><br>No se vuelve a mostrar. Debe cambiarla en "5. Mi cuenta" al entrar.`);
+    $('#opCorreo').value = ''; $('#opNombre').value = ''; $('#opRol').value = 'operador'; $('#opClave').value = generarClave();
+    await cargarOperadores();
+  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+  finally { btn.disabled = false; }
+}
+async function accionOperador(btn){
+  const id = btn.closest('tr').dataset.id, o = operadores.find(x => x.user_id === id), m = $('#msgOp');
+  if (!o) return;
+  try {
+    if (btn.dataset.op === 'estado'){
+      const queda = !o.activo;
+      if (!queda && !confirm(`¿Desactivar a ${o.email}? Ya no podrá entrar al panel.`)) return;
+      await llamarOperadores({ accion: 'estado', user_id: id, activo: queda });
+      avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> quedó ${queda ? 'activo' : 'desactivado'}.`);
+    } else if (btn.dataset.op === 'rol'){
+      const nuevo = o.rol === 'admin' ? 'operador' : 'admin';
+      if (!confirm(`¿Cambiar a ${o.email} a ${nuevo === 'admin' ? 'administrador' : 'operador'}?`)) return;
+      await llamarOperadores({ accion: 'rol', user_id: id, rol: nuevo });
+      avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> ahora es ${nuevo === 'admin' ? 'administrador' : 'operador'}.`);   // "nuevo" se calculó antes de la llamada
+    } else if (btn.dataset.op === 'clave'){
+      if (!confirm(`¿Generar una clave nueva para ${o.email}? La anterior dejará de servir.`)) return;
+      const clave = generarClave();
+      await llamarOperadores({ accion: 'clave', user_id: id, password: clave });
+      avisoMsg(m, 'ok', `Nueva clave de <b>${esc(o.email)}</b>: <span class="codigo">${esc(clave)}</span><br>Entréguela ahora; no se vuelve a mostrar.`);
+    }
+    await cargarOperadores();
+  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+}
+
 /* ---------- Acceso ---------- */
 async function mostrarPrincipal(){
+  // Con base compartida: solo entra quien está en la tabla de operadores y está activo
+  if (DB.modo() === 'supabase'){
+    let yo = null;
+    try { yo = await DB.miOperador(); }
+    catch (e) { aviso($('#msgLogin'), 'err', 'No se pudo comprobar su acceso: ' + esc(e.message)); $('#login').classList.remove('oculto'); return; }
+    if (!yo || !yo.activo){
+      aviso($('#msgLogin'), 'err', 'Su usuario no tiene acceso al panel. Pida al administrador del Cabildo que lo active.');
+      try { await DB.salir(); } catch (e) {}
+      $('#principal').classList.add('oculto'); $('#login').classList.remove('oculto');
+      return;
+    }
+    YO = yo;
+  }
   $('#login').classList.add('oculto');
   $('#principal').classList.remove('oculto');
   if (DB.modo() === 'supabase') $('#btnSalir').classList.remove('oculto');
+  pintarCuenta();
+  if (DB.modo() === 'supabase' && YO && YO.rol === 'admin'){
+    $('#secOperadores').classList.remove('oculto');
+    $('#opClave').value = generarClave();
+    cargarOperadores();
+  }
   await cargar();
   if (!temporizador) temporizador = setInterval(cargar, 20000);
 }
@@ -4957,6 +5114,10 @@ function init(){
   };
   $('#btnSalir').onclick = async () => { await DB.salir(); location.reload(); };
   $('#btnActualizar').onclick = cargar;
+  $('#btnCambiarClave').onclick = cambiarMiClave;
+  $('#btnGenClave').onclick = () => { $('#opClave').value = generarClave(); };
+  $('#btnCrearOp').onclick = crearOperador;
+  $('#tbOperadores').addEventListener('click', e => { const b = e.target.closest('button[data-op]'); if (b) accionOperador(b); });
   $$('.filtros button').forEach(b => b.onclick = () => {
     filtro = b.dataset.filtro;
     $$('.filtros button').forEach(x => x.setAttribute('aria-pressed', x === b));
