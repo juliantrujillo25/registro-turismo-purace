@@ -179,7 +179,17 @@ ul.lista-res li::before{content:"\2715";color:#c0651a}
       <h2 data-i18n="sec.datos">Datos del ingreso</h2>
       <div class="grid">
         <label><span data-i18n="f.fecha">Fecha de ingreso *</span><input type="date" id="fechaIngreso"></label>
-        <label><span data-i18n="f.actividad">Actividad o sitio a visitar</span><input id="actividad" maxlength="160" data-i18n-ph="f.actividadPh" placeholder="Ej.: Termales de San Juan"></label>
+        <label><span data-i18n="f.actividad">Actividad o sitio a visitar</span>
+          <select id="actividadSel">
+            <option value="" data-i18n="f.actividadSel">— Seleccione —</option>
+            <option value="Mensajero del Sol - Andulbio">Mensajero del Sol - Andulbio</option>
+            <option value="Lagunillas Corazón de Azufre">Lagunillas Corazón de Azufre</option>
+            <option value="Pululó Ancestral">Pululó Ancestral</option>
+            <option value="Cóndor">Cóndor</option>
+            <option value="Termales de San Juan">Termales de San Juan</option>
+            <option value="__otro" data-i18n="f.actividadOtro">Otro</option>
+          </select>
+          <input id="actividad" class="hidden" maxlength="160" data-i18n-ph="f.actividadPh" placeholder="Escriba la actividad o sitio" style="margin-top:8px"></label>
       </div>
     </div>
 
@@ -2600,7 +2610,7 @@ const T = {
     'rr.x7': 'Prohibido salirse de los caminos demarcados y autorizados por los guías/informadores turísticos.',
     'rr.x8': 'No botar basura.',
     'rr.x9': 'Prohibido el turismo sexual.',
-    'sec.datos': 'Datos del ingreso', 'f.fecha': 'Fecha de ingreso *', 'f.actividad': 'Actividad o sitio a visitar', 'f.actividadPh': 'Ej.: Termales de San Juan',
+    'sec.datos': 'Datos del ingreso', 'f.fecha': 'Fecha de ingreso *', 'f.actividad': 'Actividad o sitio a visitar', 'f.actividadPh': 'Escriba la actividad o sitio', 'f.actividadSel': '— Seleccione —', 'f.actividadOtro': 'Otro',
     'sec.lider': 'Persona responsable del grupo', 'f.liderNombre': 'Nombre *', 'f.liderTel': 'Teléfono *',
     'btn.agregar': '+ Agregar integrante', 'sec.acta': 'Acta de corresponsabilidad',
     leg1: 'Expreso mi libre deseo de ingresar y disfrutar las actividades y servicios turísticos habilitados dentro del Territorio Ancestral de la Comunidad Indígena de Puracé. He leído y escuchado las disposiciones, recomendaciones y orientaciones dadas por el Comité de Turismo, orientadores turísticos, chagleros y guías antes y durante los recorridos.',
@@ -2668,7 +2678,7 @@ const T = {
     'rr.x7': 'Leaving the marked trails authorized by the tourist guides is prohibited.',
     'rr.x8': 'Do not litter.',
     'rr.x9': 'Sex tourism is prohibited.',
-    'sec.datos': 'Entry details', 'f.fecha': 'Date of entry *', 'f.actividad': 'Activity or place to visit', 'f.actividadPh': 'E.g.: San Juan Hot Springs',
+    'sec.datos': 'Entry details', 'f.fecha': 'Date of entry *', 'f.actividad': 'Activity or place to visit', 'f.actividadPh': 'Write the activity or place', 'f.actividadSel': '— Select —', 'f.actividadOtro': 'Other',
     'sec.lider': 'Person in charge of the group', 'f.liderNombre': 'Name *', 'f.liderTel': 'Phone *',
     'btn.agregar': '+ Add member', 'sec.acta': 'Accountability agreement',
     leg1: 'I freely express my wish to enter and enjoy the tourist activities and services enabled within the Ancestral Territory of the Indigenous Community of Puracé. I have read and carefully listened to the provisions, recommendations and guidance given by the Tourism Committee, tourist guides, chagleros and local guides before and during the tours.',
@@ -2736,7 +2746,7 @@ const T = {
     'rr.x7': 'Il est interdit de quitter les chemins balisés et autorisés par les guides touristiques.',
     'rr.x8': 'Ne pas jeter de déchets.',
     'rr.x9': 'Le tourisme sexuel est interdit.',
-    'sec.datos': 'Détails de l\'entrée', 'f.fecha': 'Date d\'entrée *', 'f.actividad': 'Activité ou lieu à visiter', 'f.actividadPh': 'Ex. : Sources thermales de San Juan',
+    'sec.datos': 'Détails de l\'entrée', 'f.fecha': 'Date d\'entrée *', 'f.actividad': 'Activité ou lieu à visiter', 'f.actividadPh': 'Indiquez l’activité ou le lieu', 'f.actividadSel': '— Choisir —', 'f.actividadOtro': 'Autre',
     'sec.lider': 'Responsable du groupe', 'f.liderNombre': 'Nom *', 'f.liderTel': 'Téléphone *',
     'btn.agregar': '+ Ajouter un membre', 'sec.acta': 'Acte de responsabilité',
     leg1: 'J\'exprime librement mon souhait d\'entrer et de profiter des activités et services touristiques autorisés sur le Territoire ancestral de la Communauté indigène de Puracé. J\'ai lu et écouté attentivement les dispositions, recommandations et orientations données par le Comité du tourisme, les orientateurs touristiques, les chagleros et les guides avant et pendant les parcours.',
@@ -2804,7 +2814,7 @@ const T = {
     'rr.x7': 'É proibido sair dos caminhos demarcados e autorizados pelos guias turísticos.',
     'rr.x8': 'Não jogar lixo.',
     'rr.x9': 'É proibido o turismo sexual.',
-    'sec.datos': 'Dados da entrada', 'f.fecha': 'Data de entrada *', 'f.actividad': 'Atividade ou local a visitar', 'f.actividadPh': 'Ex.: Termas de San Juan',
+    'sec.datos': 'Dados da entrada', 'f.fecha': 'Data de entrada *', 'f.actividad': 'Atividade ou local a visitar', 'f.actividadPh': 'Escreva a atividade ou o local', 'f.actividadSel': '— Selecione —', 'f.actividadOtro': 'Outro',
     'sec.lider': 'Responsável pelo grupo', 'f.liderNombre': 'Nome *', 'f.liderTel': 'Telefone *',
     'btn.agregar': '+ Adicionar integrante', 'sec.acta': 'Termo de responsabilidade',
     leg1: 'Expresso livremente o meu desejo de entrar e desfrutar das atividades e serviços turísticos habilitados no Território Ancestral da Comunidade Indígena de Puracé. Li e ouvi atentamente as disposições, recomendações e orientações dadas pelo Comité de Turismo, orientadores turísticos, chagleros e guias antes e durante os percursos.',
@@ -2872,7 +2882,7 @@ const T = {
     'rr.x7': 'Das Verlassen der markierten, von den Reiseführern genehmigten Wege ist verboten.',
     'rr.x8': 'Keinen Müll hinterlassen.',
     'rr.x9': 'Sextourismus ist verboten.',
-    'sec.datos': 'Angaben zur Einreise', 'f.fecha': 'Einreisedatum *', 'f.actividad': 'Aktivität oder Ort', 'f.actividadPh': 'Z. B.: Thermalquellen von San Juan',
+    'sec.datos': 'Angaben zur Einreise', 'f.fecha': 'Einreisedatum *', 'f.actividad': 'Aktivität oder Ort', 'f.actividadPh': 'Aktivität oder Ort eintragen', 'f.actividadSel': '— Auswählen —', 'f.actividadOtro': 'Andere',
     'sec.lider': 'Verantwortliche Person der Gruppe', 'f.liderNombre': 'Name *', 'f.liderTel': 'Telefon *',
     'btn.agregar': '+ Teilnehmer hinzufügen', 'sec.acta': 'Verpflichtungserklärung',
     leg1: 'Ich erkläre freiwillig, dass ich die touristischen Aktivitäten und Dienste innerhalb des traditionellen Territoriums der indigenen Gemeinschaft von Puracé betreten und genießen möchte. Ich habe die Bestimmungen, Empfehlungen und Hinweise des Tourismuskomitees, der touristischen Führer, der chagleros und der Guides vor und während der Touren gelesen und aufmerksam angehört.',
@@ -4370,6 +4380,18 @@ function validar(){
 
 
 
+// Actividad o sitio: una ruta de la lista, o lo que escriba el visitante si elige "Otro"
+function valorActividad(){
+  const s = $('#actividadSel').value;
+  if (s === '__otro') return $('#actividad').value.trim() || 'Otro';
+  return s;
+}
+function alCambiarActividad(){
+  const otro = $('#actividadSel').value === '__otro';
+  $('#actividad').classList.toggle('hidden', !otro);
+  if (otro) $('#actividad').focus(); else $('#actividad').value = '';
+}
+
 async function enviar(){
   ocultarMsg('#msg'); ocultarMsg('#msgEnv');
   $('#btnRespaldo').classList.add('hidden');
@@ -4387,7 +4409,7 @@ async function enviar(){
     const core = {
       folio: generarFolio(creado), creado: creado.toISOString(), tipo,
       fechaIngreso: $('#fechaIngreso').value,
-      actividad: $('#actividad').value.trim(),
+      actividad: valorActividad(),
       lider: tipo === 'grupo' ? { nombre: $('#liderNombre').value.trim(), telefono: $('#liderTelefono').value.trim() } : null,
       personas: $$('.persona').map(c => { const p = leerPersona(c); delete p.firmaVacia; if (p.acudiente) delete p.acudiente.firmaVacia; return p; }),
       idioma: lang
@@ -4595,7 +4617,8 @@ function init(){
   pintarPie();
   $('#fechaIngreso').value = hoyISO();
   $$('.lang-btn').forEach(b => b.addEventListener('click', () => cambiarIdioma(b.dataset.lang)));
-  $('#btnIndividual').onclick = () => setTipo('individual');
+  $('#actividadSel').onchange = alCambiarActividad;
+$('#btnIndividual').onclick = () => setTipo('individual');
   $('#btnGrupo').onclick = () => setTipo('grupo');
   $('#btnAgregar').onclick = () => { agregarPersona(); };
   $('#btnGenerar').onclick = enviar;
