@@ -5009,6 +5009,7 @@ function pintarOperadores(){
         ${yoMismo ? '' : `<button class="btn sec" type="button" data-op="estado">${o.activo ? 'Desactivar' : 'Activar'}</button>
         <button class="btn sec" type="button" data-op="rol">${o.rol === 'admin' ? 'Pasar a operador' : 'Pasar a administrador'}</button>`}
         <button class="btn sec" type="button" data-op="clave">Nueva clave</button>
+        ${yoMismo ? '' : '<button class="btn sec" type="button" data-op="eliminar" style="color:#b3261e;border-color:#b3261e">Eliminar</button>'}
       </div></td></tr>`;
   }).join('') || '<tr><td colspan="4">Sin operadores.</td></tr>';
 }
@@ -5040,6 +5041,10 @@ async function accionOperador(btn){
       if (!confirm(`¿Cambiar a ${o.email} a ${nuevo === 'admin' ? 'administrador' : 'operador'}?`)) return;
       await llamarOperadores({ accion: 'rol', user_id: id, rol: nuevo });
       avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> ahora es ${nuevo === 'admin' ? 'administrador' : 'operador'}.`);   // "nuevo" se calculó antes de la llamada
+    } else if (btn.dataset.op === 'eliminar'){
+      if (!confirm(`¿ELIMINAR a ${o.email}${o.nombre ? ' (' + o.nombre + ')' : ''}?\n\nSe borra su usuario y ya no podrá entrar. Esto no se puede deshacer.\nSi solo quiere quitarle el acceso por un tiempo, use "Desactivar".`)) return;
+      await llamarOperadores({ accion: 'eliminar', user_id: id });
+      avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> fue eliminado.`);
     } else if (btn.dataset.op === 'clave'){
       if (!confirm(`¿Generar una clave nueva para ${o.email}? La anterior dejará de servir.`)) return;
       const clave = generarClave();
