@@ -86,6 +86,14 @@ table.tabla{width:100%;border-collapse:collapse;font-size:14px}
 table.tabla th,table.tabla td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--linea);vertical-align:top}
 table.tabla th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0;background:#f8fafc}
 table.tabla tr.fila:hover td{background:#f5fafd}
+table.tabla tr.fila-grupo td{background:#fff8e6;cursor:pointer;border-bottom:1px solid #f0d9a3}
+table.tabla tr.fila-grupo:hover td{background:#fff1cc}
+table.tabla tr.sub td{background:#fffdf7}
+table.tabla tr.sub td:first-child{padding-left:26px}
+.estado.g{background:#fde7c8;color:#7a3e00}
+.pt-grupo{border:1px solid var(--linea);border-radius:14px;padding:14px;margin-top:12px;background:#fff}
+.pt-enlace{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pt-enlace input{flex:1 1 280px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .scroll{max-height:460px;overflow:auto;border:1px solid var(--linea);border-radius:12px}
 .folio{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--azul)}
 .codigo{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.08em}
@@ -213,6 +221,44 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
     <div id="msgLogin" class="msg" role="alert"></div>
   </section>
 
+  <!-- PORTAL DEL OPERADOR TURÍSTICO (solo ven esto los usuarios con ese rol) -->
+  <div id="portalTuristico" class="oculto">
+    <section class="card">
+      <div class="acciones" style="justify-content:space-between;align-items:center">
+        <div><h2 style="margin:0">Portal del operador turístico</h2><p class="nota-p" id="ptInfo" style="margin:4px 0 0"></p></div>
+        <button class="btn sec" id="btnSalirPt" type="button">Cerrar sesión</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Crear un grupo</h2>
+      <p class="nota-p">Cree un grupo, comparta el enlace con su gente y, cuando todos se hayan registrado, envíelo al Cabildo. Cada persona se registra y firma su propia acta.</p>
+      <div class="acciones">
+        <input type="text" id="ptNombre" maxlength="80" placeholder="Nombre del grupo (ej.: Aventura Sur)" autocomplete="off" style="flex:1 1 260px">
+        <input type="date" id="ptFecha" style="flex:0 1 170px">
+      </div>
+      <div class="acciones">
+        <select id="ptRuta" style="flex:1 1 240px"></select>
+        <input type="text" id="ptRutaOtro" class="oculto" maxlength="120" placeholder="Escriba la ruta o el sitio" autocomplete="off" style="flex:1 1 220px">
+        <input type="number" id="ptEsperadas" min="1" max="300" placeholder="N° de personas" style="flex:0 1 150px">
+        <button class="btn" id="btnCrearGrupo" type="button">Crear grupo</button>
+      </div>
+      <div id="msgPt" class="msg" role="status"></div>
+    </section>
+    <section class="card">
+      <h2>Mis grupos</h2>
+      <div id="ptLista"></div>
+    </section>
+    <section class="card">
+      <h2>Mi cuenta</h2>
+      <div class="acciones">
+        <input type="password" id="ptClave1" placeholder="Nueva clave (mínimo 10, con letras y números)" autocomplete="new-password" style="flex:1 1 260px">
+        <input type="password" id="ptClave2" placeholder="Repita la nueva clave" autocomplete="new-password" style="flex:1 1 200px">
+        <button class="btn" id="btnPtClave" type="button">Cambiar mi clave</button>
+      </div>
+      <div id="msgPtClave" class="msg" role="status"></div>
+    </section>
+  </div>
+
   <div id="principal" class="oculto">
     <div class="acciones" style="justify-content:flex-end;margin-bottom:10px">
       <span id="actualizado" style="font-size:13px;color:var(--muted)"></span>
@@ -331,11 +377,11 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
     <!-- 6. OPERADORES (solo administradores) -->
     <section class="card oculto" id="secOperadores">
       <h2>6. Operadores del panel</h2>
-      <p class="nota-p">Solo los administradores ven esta sección. El <b>administrador</b> crea y desactiva operadores; el <b>operador</b> trabaja con los registros pero no gestiona usuarios.</p>
+      <p class="nota-p">Solo los administradores ven esta sección. El <b>administrador</b> crea y desactiva operadores; el <b>operador</b> trabaja con los registros pero no gestiona usuarios. El <b>operador turístico</b> (una agencia o un guía externo) solo ve sus propios grupos: crea un enlace de registro para su gente y lo envía al Cabildo.</p>
       <div class="acciones">
         <input type="email" id="opCorreo" placeholder="Correo del nuevo operador" autocomplete="off" style="flex:1 1 240px">
         <input type="text" id="opNombre" placeholder="Nombre (opcional)" maxlength="120" autocomplete="off" style="flex:1 1 180px">
-        <select id="opRol"><option value="operador">Operador</option><option value="admin">Administrador</option></select>
+        <select id="opRol"><option value="operador">Operador</option><option value="admin">Administrador</option><option value="turistico">Operador turístico (agencia o guía externo)</option></select>
       </div>
       <div class="acciones">
         <input type="text" id="opClave" placeholder="Clave temporal" autocomplete="off" style="flex:1 1 240px;font-family:ui-monospace,Consolas,monospace">
@@ -3510,7 +3556,7 @@ Object.assign(T.de, {
    Con CONFIG.supabaseUrl y CONFIG.supabaseKey vacíos, todo se guarda solo en este navegador.
    ============================================================ */
 const LOCAL_KEY = 'registros-demo';
-const COLS_LISTA = 'folio,creado,tipo,contacto,titular,personas_n,fecha_ingreso,estado,codigo,constancia_at,pago_verificado,condiciones_verificadas,notas,guia_id,guardia_nombre,firma,firmada_en';
+const COLS_LISTA = 'folio,creado,tipo,contacto,titular,personas_n,fecha_ingreso,estado,codigo,constancia_at,pago_verificado,condiciones_verificadas,notas,guia_id,guardia_nombre,firma,firmada_en,grupo_id';
 function leerLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch (e) { return {}; } }
 function guardarLocal(m){ localStorage.setItem(LOCAL_KEY, JSON.stringify(m)); }
 function leerBitacoraLocal(){ try { return JSON.parse(localStorage.getItem('bitacora-demo') || '[]'); } catch (e) { return []; } }
@@ -3596,6 +3642,19 @@ const DB = {
   async entrar(correo, clave){
     const { error } = await this.cliente.auth.signInWithPassword({ email: correo, password: clave });
     if (error) throw new Error(error.message);
+  },
+  // Grupos de operadores turísticos (requieren la base compartida)
+  async listarGrupos(){
+    if (!this.cliente) return [];
+    const { data, error } = await this.cliente.from('grupos').select('*').order('creado', { ascending: false });
+    if (error) throw new Error(error.message);
+    return data || [];
+  },
+  async rpc(nombre, args){
+    if (!this.cliente) throw new Error('Los grupos funcionan con la base compartida.');
+    const { data, error } = await this.cliente.rpc(nombre, args || {});
+    if (error) throw new Error(error.message);
+    return data;
   },
   // Eliminar un registro (solo administradores): la base lo anota en la bitácora con quién, fecha, hora y motivo
   async eliminarRegistro(folio, motivo){
@@ -4287,6 +4346,8 @@ async function reciboPDF(core, fila){
 const ESTADO_TXT = { recibido: 'Recibido', verificado: 'Verificado (falta constancia)', constancia: 'Constancia emitida', habilitado: 'Habilitado' };
 const ESTADO_CLASE = { recibido: '', verificado: 'v', constancia: 'c', habilitado: 'h' };
 let registros = [], filtro = 'todos', detalle = null, temporizador = null;
+let grupos = [];                       // grupos de operadores turísticos
+const gruposAbiertos = new Set();      // grupos desplegados en la lista
 let guias = [], ajustes = { cupo_diario: 30 }, cupoFechas = [], calSel = null;
 let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
@@ -4303,6 +4364,7 @@ const csvTexto = filas => '﻿' + filas.map(f => f.map(csvCelda).join(';')).join
 async function cargar(){
   try {
     registros = await DB.listar();
+    grupos = await DB.listarGrupos().catch(() => grupos);
     if (!guias.length) guias = await DB.listarGuias();
     ajustes = await DB.leerAjustes();
     cupoFechas = await DB.cupoFechas();
@@ -4320,7 +4382,52 @@ function pintarResumen(){
   $('#stHabilitados').textContent = cuenta('habilitado');
   $('#stPersonas').textContent = registros.reduce((a, r) => a + (r.personas_n || 0), 0);
 }
+// Fila de un registro (suelto, o integrante de un grupo cuando va sangrada)
+function filaRegistro(r, sub){
+  return `<tr class="fila${sub ? ' sub' : ''}" data-folio="${esc(r.folio)}" style="cursor:pointer">
+      <td class="folio">${sub ? '↳ ' : ''}${esc(r.folio)}</td><td>${fechaCorta(r.creado)}</td>
+      <td>${sub ? 'Integrante' : (r.tipo === 'grupo' ? 'Grupo' : 'Individual')}</td><td>${r.personas_n}</td>
+      <td>${esc(r.titular)}</td><td>${esc(r.contacto)}</td>
+      <td><span class="estado ${ESTADO_CLASE[r.estado] || ''}">${ESTADO_TXT[r.estado] || r.estado}</span></td>
+      <td><button type="button" class="btn sec" data-acta="${esc(r.folio)}" style="padding:6px 10px;font-size:13px">Ver acta</button></td></tr>`;
+}
+const nombreGrupo = id => { const g = id == null ? null : grupos.find(x => x.id === id); return g ? `${g.nombre} (${g.operador_nombre || g.operador_email || ''})` : ''; };
+// Fila de un grupo de un operador turístico: se despliega para ver a sus integrantes
+function filaGrupo(g, miembros, abierta){
+  const enviado = g.estado === 'enviado';
+  return `<tr class="fila-grupo" data-grupo="${esc(String(g.id))}">
+      <td>${abierta ? '▼' : '▶'} GRUPO</td><td>${fechaCorta(g.creado)}</td>
+      <td>Grupo de operador</td><td><b>${miembros.length} de ${esc(String(g.personas_esperadas))}</b></td>
+      <td>${esc(g.nombre)}<div class="dato" style="text-transform:none">Operador: ${esc(g.operador_nombre || g.operador_email || '—')}</div></td>
+      <td>Ingreso ${fechaIng(g.fecha_ingreso)}<div class="dato" style="text-transform:none">${esc(g.actividad || '—')}</div></td>
+      <td><span class="estado ${enviado ? 'g' : 'c'}">${enviado ? 'Enviado al Cabildo' : 'Abierto (registrando)'}</span></td>
+      <td>${enviado ? `<button type="button" class="btn sec" data-reabrir="${esc(String(g.id))}" style="padding:6px 10px;font-size:13px">Reabrir</button>` : ''}</td></tr>`;
+}
 function pintarLista(){
+  const q = $('#buscar').value.trim().toLowerCase();
+  const coincide = r => (filtro === 'todos' || r.estado === filtro) && (!q || [r.folio, r.titular, r.contacto, r.fecha_ingreso].join(' ').toLowerCase().includes(q));
+  const idsGrupo = new Set(grupos.map(g => g.id));
+  const delGrupo = new Map();
+  registros.forEach(r => { if (r.grupo_id != null && idsGrupo.has(r.grupo_id)){ if (!delGrupo.has(r.grupo_id)) delGrupo.set(r.grupo_id, []); delGrupo.get(r.grupo_id).push(r); } });
+  const filas = [];
+  registros.filter(r => (r.grupo_id == null || !idsGrupo.has(r.grupo_id)) && coincide(r)).forEach(r => filas.push({ t: r.creado, html: filaRegistro(r, false) }));
+  grupos.forEach(g => {
+    const miembros = (delGrupo.get(g.id) || []).slice().sort((a, b) => String(a.creado).localeCompare(String(b.creado)));
+    const gq = q && [g.nombre, g.operador_nombre, g.operador_email, g.actividad, g.codigo].join(' ').toLowerCase().includes(q);
+    const visibles = miembros.filter(r => (filtro === 'todos' || r.estado === filtro) && (!q || gq || coincide(r)));
+    if (filtro !== 'todos' && !visibles.length) return;       // con un filtro de estado, solo grupos que tengan alguien en ese estado
+    if (q && !gq && !visibles.length) return;
+    const abierta = gruposAbiertos.has(g.id);
+    let html = filaGrupo(g, miembros, abierta);
+    if (abierta) html += visibles.map(r => filaRegistro(r, true)).join('') || '<tr class="sub"><td colspan="8" style="color:var(--muted)">Nadie se ha registrado todavía en este grupo.</td></tr>';
+    filas.push({ t: g.creado, html });
+  });
+  filas.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+  $('#vacio').classList.toggle('oculto', registros.length > 0 || grupos.length > 0);
+  $('#tbRegistros').innerHTML = filas.map(f => f.html).join('')
+    || ((registros.length || grupos.length) ? '<tr><td colspan="8" style="color:var(--muted)">Ningún registro coincide con el filtro.</td></tr>' : '');
+}
+function pintarListaPlana(){   // versión anterior, sin grupos (ya no se usa)
   const q = $('#buscar').value.trim().toLowerCase();
   const visibles = registros.filter(r => (filtro === 'todos' || r.estado === filtro) &&
     (!q || [r.folio, r.titular, r.contacto, r.fecha_ingreso].join(' ').toLowerCase().includes(q)));
@@ -4356,6 +4463,7 @@ function pintarDetalle(){
       <div><div class="dato">Recibido</div>${fechaCorta(datos.creado)}</div>
       <div><div class="dato">Actividad o sitio</div>${esc(datos.actividad) || '—'}</div>
       <div><div class="dato">Tipo</div>${datos.tipo === 'grupo' ? 'Grupo' : 'Individual'} · ${datos.personas.length} persona(s)</div>
+      ${fila.grupo_id != null && grupos.find(g => g.id === fila.grupo_id) ? `<div style="grid-column:1/-1"><div class="dato">Grupo del operador turístico</div>${esc(grupos.find(g => g.id === fila.grupo_id).nombre)} · ${esc(grupos.find(g => g.id === fila.grupo_id).operador_nombre || grupos.find(g => g.id === fila.grupo_id).operador_email || '')}</div>` : ''}
       ${datos.lider ? `<div style="grid-column:1/-1"><div class="dato">Responsable del grupo</div>${esc(datos.lider.nombre)} · ${esc(datos.lider.telefono)}</div>` : ''}
     </div>
     <div class="scroll" style="max-height:none"><table class="tabla">
@@ -4802,7 +4910,7 @@ async function exportarExcel(){
     ['Tel. emergencia', 16, 'centro'], ['Salud / observaciones', 30, 'texto'], ['Estado', 19, 'centro'],
     ['Código de verificación', 20, 'centro'], ['Pago verificado', 14, 'centro'], ['Condiciones verificadas', 20, 'centro'],
     ['Guía', 26, 'texto'], ['Guardia que acompaña', 28, 'texto'],
-    ['Acudiente (menor de edad)', 26, 'texto'], ['Documento del acudiente', 22, 'texto'], ['Parentesco', 16, 'texto'],
+    ['Acudiente (menor de edad)', 26, 'texto'], ['Documento del acudiente', 22, 'texto'], ['Parentesco', 16, 'texto'], ['Grupo (operador turístico)', 32, 'texto'],
   ];
   const ultCol = colLetra(cols.length - 1);
   let xmlP = `<row r="1" ht="32" customHeight="1">${celda('A1', 'Consolidado de personas · Cabildo Indígena de Puracé', E.titulo)}</row>`;
@@ -4823,6 +4931,7 @@ async function exportarExcel(){
       f.p.acudiente ? String(f.p.acudiente.nombre || '') : '',
       f.p.acudiente ? `${DOC_NOMBRE[f.p.acudiente.docTipo] || f.p.acudiente.docTipo || ''} ${f.p.acudiente.docNumero ?? ''}`.trim() : '',
       f.p.acudiente ? String(f.p.acudiente.parentesco || '') : '',
+      nombreGrupo(f.r.grupo_id),
     ];
     const estilosFila = cols.map((c, j) => {
       if (j === 17) return estadoEst;
@@ -4963,7 +5072,7 @@ async function exportarExcel(){
 
 /* ---------- Exportar ---------- */
 async function exportarPersonas(){
-  const filas = [['Folio','Recibido','Fecha ingreso','Tipo','Actividad','Responsable grupo','Tel. responsable','N°','Nombre','Tipo documento','Número documento','Edad','Teléfono','Residencia','Contacto emergencia','Tel. emergencia','Salud / observaciones','Estado','Código verificación','Pago verificado','Condiciones verificadas','Acudiente (menor de edad)','Documento del acudiente','Parentesco']];
+  const filas = [['Folio','Recibido','Fecha ingreso','Tipo','Actividad','Responsable grupo','Tel. responsable','N°','Nombre','Tipo documento','Número documento','Edad','Teléfono','Residencia','Contacto emergencia','Tel. emergencia','Salud / observaciones','Estado','Código verificación','Pago verificado','Condiciones verificadas','Acudiente (menor de edad)','Documento del acudiente','Parentesco','Grupo (operador turístico)']];
   const todos = await DB.todos();
   todos.forEach(r => {
     const d = r.datos; if (!d) return;
@@ -4974,7 +5083,8 @@ async function exportarPersonas(){
       ESTADO_TXT[r.estado] || r.estado, r.codigo ? formatCodigo(r.codigo) : '', r.pago_verificado ? 'Sí' : 'No', r.condiciones_verificadas ? 'Sí' : 'No',
       p.acudiente ? p.acudiente.nombre || '' : '',
       p.acudiente ? `${DOC_NOMBRE[p.acudiente.docTipo] || p.acudiente.docTipo || ''} ${p.acudiente.docNumero ?? ''}`.trim() : '',
-      p.acudiente ? p.acudiente.parentesco || '' : ''
+      p.acudiente ? p.acudiente.parentesco || '' : '',
+      nombreGrupo(r.grupo_id)
     ]));
   });
   descargar(new Blob([csvTexto(filas)], { type: 'text/csv;charset=utf-8' }), `Consolidado-personas-${new Date().toISOString().slice(0, 10)}.csv`);
@@ -5021,6 +5131,128 @@ async function importarArchivos(lista){
   aviso($('#msgImp'), out.alterados.length || out.invalidos.length ? 'err' : 'ok', html);
 }
 
+/* ---------- Grupos de operadores turísticos ---------- */
+// El Cabildo puede reabrir un grupo que el operador ya envió (por ejemplo, si faltó alguien)
+async function reabrirGrupo(id){
+  const g = grupos.find(x => x.id === id); if (!g) return;
+  if (!confirm(`¿Reabrir el grupo «${g.nombre}»? Su operador podrá volver a recibir registros y a enviarlo.`)) return;
+  try {
+    await DB.rpc('reabrir_grupo', { p_grupo: id });
+    avisoMsg($('#msgRegistros'), 'ok', `El grupo <b>${esc(g.nombre)}</b> se reabrió.`);
+    await cargar();
+  } catch (e) { avisoMsg($('#msgRegistros'), 'err', esc(e.message)); }
+}
+
+// Portal del operador turístico: crea grupos, comparte el enlace, ve quién se registró y envía el grupo al Cabildo
+const RUTAS_PT = ['Mensajero del Sol - Andulbio', 'Lagunillas Corazón de Azufre', 'Pululó Ancestral', 'Cóndor', 'Termales de San Juan'];
+const PT_ESTADO = { recibido: 'Registrado', verificado: 'Verificado por el Cabildo', constancia: 'Verificado por el Cabildo', habilitado: 'Habilitado' };
+let misGrupos = [], ptTimer = null;
+const ptAbiertos = new Set(), ptMiembros = new Map();
+const urlGrupo = codigo => new URL('?g=' + encodeURIComponent(codigo), CONFIG.urlBase).href;
+function mostrarPortal(){
+  $('#login').classList.add('oculto'); $('#principal').classList.add('oculto');
+  $('#portalTuristico').classList.remove('oculto');
+  $('#ptInfo').innerHTML = `Usuario: <b>${esc(YO.email)}</b>${YO.nombre ? ' · ' + esc(YO.nombre) : ''}`;
+  $('#ptRuta').innerHTML = '<option value="">— Ruta o sitio —</option>' + RUTAS_PT.map(r => `<option>${esc(r)}</option>`).join('') + '<option value="__otro">Otro</option>';
+  const hoy = hoyISO(); $('#ptFecha').min = hoy; $('#ptFecha').value = hoy;
+  cargarPortal();
+  if (!ptTimer) ptTimer = setInterval(cargarPortal, 25000);
+}
+async function cargarPortal(){
+  try {
+    misGrupos = (await DB.rpc('mis_grupos')) || [];
+    for (const id of ptAbiertos){ try { ptMiembros.set(id, (await DB.rpc('miembros_grupo', { p_grupo: id })) || []); } catch (e) {} }
+    pintarPortal();
+  } catch (e) { avisoMsg($('#msgPt'), 'err', 'No se pudo leer sus grupos: ' + esc(e.message)); }
+}
+function miembrosHtml(id){
+  const m = ptMiembros.get(id) || [];
+  if (!m.length) return '<p class="nota-p" style="margin-top:10px">Todavía no se ha registrado nadie.</p>';
+  return `<table class="tabla" style="margin-top:10px"><thead><tr><th>#</th><th>Nombre</th><th>Estado</th><th>Registrado</th></tr></thead><tbody>${
+    m.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.nombre)}</td><td>${esc(PT_ESTADO[x.estado] || x.estado)}</td><td>${fechaCorta(x.registrado_en)}</td></tr>`).join('')}</tbody></table>`;
+}
+function pintarPortal(){
+  const cont = $('#ptLista');
+  if (!misGrupos.length){ cont.innerHTML = '<p class="nota-p">Todavía no tiene grupos. Cree el primero arriba.</p>'; return; }
+  cont.innerHTML = misGrupos.map(g => {
+    const abierto = g.estado === 'abierto', url = urlGrupo(g.codigo), lleno = g.registradas >= g.personas_esperadas;
+    return `<div class="pt-grupo" data-id="${esc(String(g.id))}">
+      <div class="acciones" style="justify-content:space-between;align-items:flex-start">
+        <div><b style="font-size:17px">${esc(g.nombre)}</b> <span class="estado ${abierto ? 'c' : 'g'}">${abierto ? 'Abierto: recibiendo registros' : 'Enviado al Cabildo'}</span>
+          <div class="dato" style="text-transform:none;margin-top:4px">Ingreso ${fechaIng(g.fecha_ingreso)} · ${esc(g.actividad || 'sin ruta indicada')}</div></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:700">${g.registradas} de ${g.personas_esperadas}</div><div class="dato">registrados</div></div>
+      </div>
+      ${abierto ? `<div class="pt-enlace"><input type="text" readonly value="${esc(url)}" aria-label="Enlace del grupo"><button class="btn sec" type="button" data-pt="copiar">Copiar enlace</button><button class="btn wa" type="button" data-pt="wa">Compartir por WhatsApp</button></div>
+        <div style="display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap"><canvas class="pt-qr" data-url="${esc(url)}" width="400" height="400" style="width:120px;height:120px;border:1px solid var(--linea);border-radius:8px"></canvas>
+        <p class="nota-p" style="margin:0;flex:1 1 220px">Comparta el enlace con su grupo, o muestre este QR. Cada persona se registra y firma su propia acta.${lleno ? ' <b>El grupo ya está completo.</b>' : ''}</p></div>`
+        : '<p class="nota-p" style="margin-top:10px">Este grupo ya está en el Cabildo. Si falta alguien, pida al Cabildo que lo reabra.</p>'}
+      <div class="acciones" style="margin-top:10px">
+        <button class="btn sec" type="button" data-pt="miembros">${ptAbiertos.has(g.id) ? 'Ocultar integrantes' : 'Ver integrantes'}</button>
+        ${abierto ? `<button class="btn sec" type="button" data-pt="numero">Cambiar número de personas</button><button class="btn" type="button" data-pt="enviar" ${g.registradas < 1 ? 'disabled title="Todavía no se ha registrado nadie"' : ''}>Enviar al Cabildo</button>` : ''}
+      </div>
+      <div>${ptAbiertos.has(g.id) ? miembrosHtml(g.id) : ''}</div>
+    </div>`;
+  }).join('');
+  $$('canvas.pt-qr', cont).forEach(c => pintarQR(c, c.dataset.url));
+}
+async function crearGrupoPt(){
+  const m = $('#msgPt'), nombre = $('#ptNombre').value.trim(), fecha = $('#ptFecha').value, esperadas = Number($('#ptEsperadas').value);
+  let ruta = $('#ptRuta').value; if (ruta === '__otro') ruta = $('#ptRutaOtro').value.trim();
+  if (nombre.length < 3){ avisoMsg(m, 'err', 'Escriba el nombre del grupo (mínimo 3 letras).'); return; }
+  if (!fecha){ avisoMsg(m, 'err', 'Elija la fecha de ingreso.'); return; }
+  if (!Number.isInteger(esperadas) || esperadas < 1 || esperadas > 300){ avisoMsg(m, 'err', 'Escriba cuántas personas son (de 1 a 300).'); return; }
+  const btn = $('#btnCrearGrupo'); btn.disabled = true;
+  try {
+    await DB.rpc('crear_grupo', { p_nombre: nombre, p_fecha: fecha, p_actividad: ruta, p_esperadas: esperadas });
+    avisoMsg(m, 'ok', `Se creó el grupo <b>${esc(nombre)}</b>. Abajo está su enlace para compartir.`);
+    $('#ptNombre').value = ''; $('#ptEsperadas').value = ''; $('#ptRuta').value = ''; $('#ptRutaOtro').value = ''; $('#ptRutaOtro').classList.add('oculto');
+    await cargarPortal();
+  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+  finally { btn.disabled = false; }
+}
+async function accionPt(btn){
+  const id = Number(btn.closest('.pt-grupo').dataset.id), g = misGrupos.find(x => x.id === id), m = $('#msgPt');
+  if (!g) return;
+  try {
+    const url = urlGrupo(g.codigo), op = btn.dataset.pt;
+    if (op === 'copiar'){
+      try { await navigator.clipboard.writeText(url); }
+      catch (e) { const i = btn.closest('.pt-grupo').querySelector('.pt-enlace input'); i.select(); document.execCommand('copy'); }
+      avisoMsg(m, 'ok', 'Enlace copiado. Péguelo en el chat de su grupo.');
+    } else if (op === 'wa'){
+      const txt = `Registro del grupo «${g.nombre}» para el territorio ancestral de Puracé (ingreso ${fechaIng(g.fecha_ingreso)}). Abra este enlace, llene sus datos y firme su acta: ${url}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    } else if (op === 'miembros'){
+      if (ptAbiertos.has(id)) ptAbiertos.delete(id);
+      else { ptAbiertos.add(id); ptMiembros.set(id, (await DB.rpc('miembros_grupo', { p_grupo: id })) || []); }
+      pintarPortal();
+    } else if (op === 'numero'){
+      const v = prompt(`¿Cuántas personas tiene el grupo «${g.nombre}»? (mínimo ${Math.max(g.registradas, 1)}, máximo 300)`, String(g.personas_esperadas));
+      if (v === null) return;
+      await DB.rpc('actualizar_grupo', { p_grupo: id, p_esperadas: Number(v) });
+      avisoMsg(m, 'ok', 'Se actualizó el número de personas.');
+      await cargarPortal();
+    } else if (op === 'enviar'){
+      if (!confirm(`¿Enviar el grupo «${g.nombre}» al Cabildo con ${g.registradas} persona(s) registrada(s)?\n\nDespués de enviarlo, el enlace deja de recibir registros.`)) return;
+      await DB.rpc('enviar_grupo', { p_grupo: id });
+      avisoMsg(m, 'ok', `El grupo <b>${esc(g.nombre)}</b> fue enviado al Cabildo. Aparecerá en su panel para revisión.`);
+      await cargarPortal();
+    }
+  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+}
+async function cambiarRolOperador(sel){
+  const id = sel.closest('tr').dataset.id, o = operadores.find(x => x.user_id === id), m = $('#msgOp');
+  if (!o) return;
+  const nuevo = sel.value;
+  if (nuevo === o.rol) return;
+  if (!confirm(`¿Cambiar a ${o.email} a ${ROL_TXT[nuevo] || nuevo}?`)){ sel.value = o.rol; return; }
+  try {
+    await llamarOperadores({ accion: 'rol', user_id: id, rol: nuevo });
+    avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> ahora es ${esc(ROL_TXT[nuevo] || nuevo)}.`);
+  } catch (e) { avisoMsg(m, 'err', esc(e.message)); sel.value = o.rol; }
+  await cargarOperadores();
+}
+
 /* ---------- Eliminar registros (solo administrador) y bitácora ---------- */
 // Sin base compartida (modo de prueba) no hay roles: se permite para poder probar
 const esAdmin = () => DB.modo() !== 'supabase' || !!(YO && YO.rol === 'admin');
@@ -5064,6 +5296,7 @@ async function exportarEliminaciones(){
 
 /* ---------- Cuenta y operadores (roles: administrador y operador) ---------- */
 let YO = null;   // usuario con sesión: { user_id, email, nombre, rol, activo }
+const ROL_TXT = { admin: 'Administrador', operador: 'Operador', turistico: 'Operador turístico' };
 const claveOk = p => typeof p === 'string' && p.length >= 10 && p.length <= 72 && /[A-Za-z]/.test(p) && /\d/.test(p);
 const avisoMsg = (el, tipo, html) => { el.className = 'msg ' + tipo; el.innerHTML = html; };
 function generarClave(){
@@ -5087,16 +5320,16 @@ async function llamarOperadores(cuerpo){
 function pintarCuenta(){
   if (DB.modo() !== 'supabase' || !YO) return;
   $('#secCuenta').classList.remove('oculto');
-  $('#cuentaInfo').innerHTML = `Usuario: <b>${esc(YO.email)}</b> · Rol: <b>${YO.rol === 'admin' ? 'Administrador' : 'Operador'}</b>`;
+  $('#cuentaInfo').innerHTML = `Usuario: <b>${esc(YO.email)}</b> · Rol: <b>${ROL_TXT[YO.rol] || esc(YO.rol)}</b>`;
 }
-async function cambiarMiClave(){
-  const a = $('#ctaClave1').value, b = $('#ctaClave2').value, m = $('#msgCuenta');
+async function cambiarMiClave(id1 = 'ctaClave1', id2 = 'ctaClave2', idMsg = 'msgCuenta'){
+  const a = $('#' + id1).value, b = $('#' + id2).value, m = $('#' + idMsg);
   if (a !== b){ avisoMsg(m, 'err', 'Las dos claves no coinciden.'); return; }
   if (!claveOk(a)){ avisoMsg(m, 'err', 'La clave debe tener entre 10 y 72 caracteres, con letras y números.'); return; }
   try {
     const { error } = await DB.cliente.auth.updateUser({ password: a });
     if (error) throw new Error(error.message);
-    $('#ctaClave1').value = ''; $('#ctaClave2').value = '';
+    $('#' + id1).value = ''; $('#' + id2).value = '';
     avisoMsg(m, 'ok', 'Su clave se cambió.');
   } catch (e) { avisoMsg(m, 'err', 'No se pudo cambiar la clave: ' + esc(e.message)); }
 }
@@ -5113,11 +5346,11 @@ function pintarOperadores(){
     const yoMismo = YO && o.user_id === YO.user_id;
     return `<tr data-id="${esc(o.user_id)}">
       <td><b>${esc(o.nombre) || '—'}</b><div class="dato" style="text-transform:none">${esc(o.email)}${yoMismo ? ' · (usted)' : ''}</div></td>
-      <td>${o.rol === 'admin' ? 'Administrador' : 'Operador'}</td>
+      <td>${ROL_TXT[o.rol] || esc(o.rol)}</td>
       <td>${o.activo ? 'Activo' : '<b>Desactivado</b>'}</td>
       <td><div class="acciones">
         ${yoMismo ? '' : `<button class="btn sec" type="button" data-op="estado">${o.activo ? 'Desactivar' : 'Activar'}</button>
-        <button class="btn sec" type="button" data-op="rol">${o.rol === 'admin' ? 'Pasar a operador' : 'Pasar a administrador'}</button>`}
+        <select data-oprol aria-label="Cambiar rol" style="max-width:210px">${Object.entries(ROL_TXT).map(([k, v]) => `<option value="${k}" ${o.rol === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`}
         <button class="btn sec" type="button" data-op="clave">Nueva clave</button>
         ${yoMismo ? '' : '<button class="btn sec" type="button" data-op="eliminar" style="color:#b3261e;border-color:#b3261e">Eliminar</button>'}
       </div></td></tr>`;
@@ -5179,6 +5412,8 @@ async function mostrarPrincipal(){
       return;
     }
     YO = yo;
+    // Operador turístico: solo ve su portal de grupos, no el panel del Cabildo
+    if (yo.rol === 'turistico'){ mostrarPortal(); return; }
   }
   $('#login').classList.add('oculto');
   $('#principal').classList.remove('oculto');
@@ -5230,7 +5465,13 @@ function init(){
   };
   $('#btnSalir').onclick = async () => { await DB.salir(); location.reload(); };
   $('#btnActualizar').onclick = cargar;
-  $('#btnCambiarClave').onclick = cambiarMiClave;
+  $('#btnCambiarClave').onclick = () => cambiarMiClave();
+  $('#btnPtClave').onclick = () => cambiarMiClave('ptClave1', 'ptClave2', 'msgPtClave');
+  $('#btnSalirPt').onclick = async () => { await DB.salir(); location.reload(); };
+  $('#btnCrearGrupo').onclick = crearGrupoPt;
+  $('#ptRuta').onchange = () => $('#ptRutaOtro').classList.toggle('oculto', $('#ptRuta').value !== '__otro');
+  $('#ptLista').addEventListener('click', e => { const b = e.target.closest('button[data-pt]'); if (b) accionPt(b); });
+  $('#tbOperadores').addEventListener('change', e => { const s = e.target.closest('select[data-oprol]'); if (s) cambiarRolOperador(s); });
   $('#btnCsvEliminaciones').onclick = exportarEliminaciones;
   $('#btnGenClave').onclick = () => { $('#opClave').value = generarClave(); };
   $('#btnCrearOp').onclick = crearOperador;
@@ -5244,6 +5485,10 @@ function init(){
   $('#tbRegistros').addEventListener('click', e => {
     const b = e.target.closest('[data-acta]');
     if (b){ verActa(b.dataset.acta); return; }
+    const rb = e.target.closest('[data-reabrir]');
+    if (rb){ reabrirGrupo(Number(rb.dataset.reabrir)); return; }
+    const tg = e.target.closest('tr[data-grupo]');
+    if (tg){ const id = Number(tg.dataset.grupo); if (gruposAbiertos.has(id)) gruposAbiertos.delete(id); else gruposAbiertos.add(id); pintarLista(); return; }
     const tr = e.target.closest('tr[data-folio]'); if (tr) abrirDetalle(tr.dataset.folio);
   });
   $('#dlgCerrar').onclick = () => $('#dlg').close();

@@ -162,7 +162,11 @@ ul.lista-res li::before{content:"\2715";color:#c0651a}
       <ul class="lista-rec"></ul>
     </aside>
     <div class="col-form">
-    <div class="seg" role="group">
+    <div id="grupoBox" class="card hidden" style="border:1.5px solid #e0a400;background:#fff8e6">
+      <h2 id="grupoTitulo" style="margin-bottom:6px"></h2>
+      <p id="grupoDetalle" class="nota-p" style="margin:0"></p>
+    </div>
+    <div class="seg" id="segTipo" role="group">
       <button type="button" id="btnIndividual" aria-pressed="true" data-i18n="seg.ind">Individual</button>
       <button type="button" id="btnGrupo" aria-pressed="false" data-i18n="seg.grp">Grupo</button>
     </div>
@@ -175,7 +179,7 @@ ul.lista-res li::before{content:"\2715";color:#c0651a}
       <ul class="lista-res"></ul>
     </details>
 
-    <div class="card">
+    <div class="card" id="cardIngreso">
       <h2 data-i18n="sec.datos">Datos del ingreso</h2>
       <div class="grid">
         <label><span data-i18n="f.fecha">Fecha de ingreso *</span><input type="date" id="fechaIngreso"></label>
@@ -2621,6 +2625,11 @@ const T = {
     leg6: 'La versión en español de esta acta es el texto oficial.',
     acepto: 'Leí y acepto el acta. Cada persona registrada firma en su propio recuadro.',
     'btn.generar': 'Generar constancia', 'msg.generando': 'Generando…',
+    'g.titulo': 'Registro del grupo «{n}»', 'g.detalle': 'Operador: {op} · Ingreso: {f} · Ruta: {r}. Cada integrante se registra por su cuenta: llene sus datos y firme su acta.',
+    'g.cerrado': 'Este grupo ya fue enviado al Cabildo y no recibe más registros. Hable con su operador turístico.', 'g.lleno': 'Este grupo ya está completo. Hable con su operador turístico.',
+    'g.vencido': 'La fecha de ingreso de este grupo ya pasó. Hable con su operador turístico.', 'g.noexiste': 'No encontramos este grupo. Revise el enlace con su operador turístico.',
+    'g.error': 'No se pudo abrir el grupo. Intente de nuevo en un momento.', 'g.duplicado': 'Esta persona (mismo documento) ya está registrada en este grupo.',
+    'g.rechazado': 'El grupo ya no acepta registros (está completo o fue cerrado). Hable con su operador turístico.', 'g.sinRuta': 'sin ruta indicada',
     'ac.titulo': 'Acudiente o adulto responsable', 'ac.aviso': 'Esta persona es menor de 18 años. Un adulto responsable debe llenar estos datos y firmar.',
     'ac.nombre': 'Nombre completo del acudiente *', 'ac.docNumero': 'Número de documento del acudiente *', 'ac.parentesco': 'Parentesco (madre, padre, tutor…) *', 'ac.firma': 'Firma del acudiente *', 'ac.copiar': 'Copiar los datos del acudiente anterior',
     'err.acNombre': 'nombre del acudiente.', 'err.acDoc': 'documento del acudiente no válido.', 'err.acParentesco': 'parentesco del acudiente.', 'err.acFirma': 'falta la firma del acudiente.',
@@ -2689,6 +2698,11 @@ const T = {
     leg6: 'The Spanish version of this agreement is the official text.',
     acepto: 'I have read and accept the agreement. Each registered person signs in their own box.',
     'btn.generar': 'Generate certificate', 'msg.generando': 'Generating…',
+    'g.titulo': 'Group registration: “{n}”', 'g.detalle': 'Operator: {op} · Arrival: {f} · Route: {r}. Each member registers on their own: fill in your details and sign your agreement.',
+    'g.cerrado': 'This group was already sent to the Cabildo and no longer accepts registrations. Please talk to your tour operator.', 'g.lleno': 'This group is already full. Please talk to your tour operator.',
+    'g.vencido': 'This group’s arrival date has passed. Please talk to your tour operator.', 'g.noexiste': 'We could not find this group. Please check the link with your tour operator.',
+    'g.error': 'The group could not be opened. Please try again in a moment.', 'g.duplicado': 'This person (same document) is already registered in this group.',
+    'g.rechazado': 'The group no longer accepts registrations (it is full or closed). Please talk to your tour operator.', 'g.sinRuta': 'no route given',
     'ac.titulo': 'Guardian or responsible adult', 'ac.aviso': 'This person is under 18. A responsible adult must fill in these details and sign.',
     'ac.nombre': 'Guardian’s full name *', 'ac.docNumero': 'Guardian’s document number *', 'ac.parentesco': 'Relationship (mother, father, legal guardian…) *', 'ac.firma': 'Guardian’s signature *', 'ac.copiar': 'Copy the previous guardian’s details',
     'err.acNombre': 'guardian’s name.', 'err.acDoc': 'guardian’s document number is not valid.', 'err.acParentesco': 'guardian’s relationship.', 'err.acFirma': 'guardian’s signature is missing.',
@@ -2757,6 +2771,11 @@ const T = {
     leg6: 'La version espagnole de cet acte est le texte officiel.',
     acepto: 'J\'ai lu et j\'accepte l\'acte. Chaque personne enregistrée signe dans son propre cadre.',
     'btn.generar': 'Générer l\'attestation', 'msg.generando': 'Génération…',
+    'g.titulo': 'Inscription du groupe « {n} »', 'g.detalle': 'Opérateur : {op} · Entrée : {f} · Parcours : {r}. Chaque membre s’inscrit lui-même : remplissez vos informations et signez votre acte.',
+    'g.cerrado': 'Ce groupe a déjà été envoyé au Cabildo et n’accepte plus d’inscriptions. Parlez à votre opérateur touristique.', 'g.lleno': 'Ce groupe est déjà complet. Parlez à votre opérateur touristique.',
+    'g.vencido': 'La date d’entrée de ce groupe est passée. Parlez à votre opérateur touristique.', 'g.noexiste': 'Nous n’avons pas trouvé ce groupe. Vérifiez le lien avec votre opérateur touristique.',
+    'g.error': 'Impossible d’ouvrir le groupe. Réessayez dans un instant.', 'g.duplicado': 'Cette personne (même document) est déjà inscrite dans ce groupe.',
+    'g.rechazado': 'Le groupe n’accepte plus d’inscriptions (complet ou fermé). Parlez à votre opérateur touristique.', 'g.sinRuta': 'aucun parcours indiqué',
     'ac.titulo': 'Représentant légal ou adulte responsable', 'ac.aviso': 'Cette personne a moins de 18 ans. Un adulte responsable doit remplir ces informations et signer.',
     'ac.nombre': 'Nom complet du représentant *', 'ac.docNumero': 'Numéro de document du représentant *', 'ac.parentesco': 'Lien de parenté (mère, père, tuteur…) *', 'ac.firma': 'Signature du représentant *', 'ac.copiar': 'Copier les informations du représentant précédent',
     'err.acNombre': 'nom du représentant.', 'err.acDoc': 'le document du représentant n’est pas valide.', 'err.acParentesco': 'lien de parenté du représentant.', 'err.acFirma': 'la signature du représentant est manquante.',
@@ -2825,6 +2844,11 @@ const T = {
     leg6: 'A versão em espanhol deste termo é o texto oficial.',
     acepto: 'Li e aceito o termo. Cada pessoa registada assina no seu próprio campo.',
     'btn.generar': 'Gerar declaração', 'msg.generando': 'A gerar…',
+    'g.titulo': 'Registo do grupo «{n}»', 'g.detalle': 'Operador: {op} · Entrada: {f} · Percurso: {r}. Cada integrante regista-se por conta própria: preencha os seus dados e assine o seu termo.',
+    'g.cerrado': 'Este grupo já foi enviado ao Cabildo e não recebe mais registos. Fale com o seu operador turístico.', 'g.lleno': 'Este grupo já está completo. Fale com o seu operador turístico.',
+    'g.vencido': 'A data de entrada deste grupo já passou. Fale com o seu operador turístico.', 'g.noexiste': 'Não encontrámos este grupo. Confirme o link com o seu operador turístico.',
+    'g.error': 'Não foi possível abrir o grupo. Tente novamente daqui a pouco.', 'g.duplicado': 'Esta pessoa (mesmo documento) já está registada neste grupo.',
+    'g.rechazado': 'O grupo já não aceita registos (está completo ou foi fechado). Fale com o seu operador turístico.', 'g.sinRuta': 'sem percurso indicado',
     'ac.titulo': 'Responsável ou adulto responsável', 'ac.aviso': 'Esta pessoa tem menos de 18 anos. Um adulto responsável deve preencher estes dados e assinar.',
     'ac.nombre': 'Nome completo do responsável *', 'ac.docNumero': 'Número do documento do responsável *', 'ac.parentesco': 'Parentesco (mãe, pai, tutor…) *', 'ac.firma': 'Assinatura do responsável *', 'ac.copiar': 'Copiar os dados do responsável anterior',
     'err.acNombre': 'nome do responsável.', 'err.acDoc': 'documento do responsável não válido.', 'err.acParentesco': 'parentesco do responsável.', 'err.acFirma': 'falta a assinatura do responsável.',
@@ -2893,6 +2917,11 @@ const T = {
     leg6: 'Die spanische Fassung dieser Erklärung ist der verbindliche Text.',
     acepto: 'Ich habe die Erklärung gelesen und akzeptiere sie. Jede registrierte Person unterschreibt in ihrem eigenen Feld.',
     'btn.generar': 'Bescheinigung erstellen', 'msg.generando': 'Wird erstellt…',
+    'g.titulo': 'Gruppenanmeldung „{n}“', 'g.detalle': 'Veranstalter: {op} · Einreise: {f} · Route: {r}. Jede Person meldet sich selbst an: Daten ausfüllen und die Erklärung unterschreiben.',
+    'g.cerrado': 'Diese Gruppe wurde bereits an das Cabildo gesendet und nimmt keine Anmeldungen mehr an. Bitte sprechen Sie mit Ihrem Reiseveranstalter.', 'g.lleno': 'Diese Gruppe ist bereits vollständig. Bitte sprechen Sie mit Ihrem Reiseveranstalter.',
+    'g.vencido': 'Das Einreisedatum dieser Gruppe ist verstrichen. Bitte sprechen Sie mit Ihrem Reiseveranstalter.', 'g.noexiste': 'Diese Gruppe wurde nicht gefunden. Prüfen Sie den Link mit Ihrem Reiseveranstalter.',
+    'g.error': 'Die Gruppe konnte nicht geöffnet werden. Versuchen Sie es gleich noch einmal.', 'g.duplicado': 'Diese Person (gleiches Dokument) ist in dieser Gruppe bereits angemeldet.',
+    'g.rechazado': 'Die Gruppe nimmt keine Anmeldungen mehr an (vollständig oder geschlossen). Bitte sprechen Sie mit Ihrem Reiseveranstalter.', 'g.sinRuta': 'keine Route angegeben',
     'ac.titulo': 'Erziehungsberechtigte oder verantwortliche erwachsene Person', 'ac.aviso': 'Diese Person ist unter 18 Jahre alt. Eine verantwortliche erwachsene Person muss diese Angaben ausfüllen und unterschreiben.',
     'ac.nombre': 'Vollständiger Name der erziehungsberechtigten Person *', 'ac.docNumero': 'Dokumentnummer der erziehungsberechtigten Person *', 'ac.parentesco': 'Verwandtschaft (Mutter, Vater, Vormund …) *', 'ac.firma': 'Unterschrift der erziehungsberechtigten Person *', 'ac.copiar': 'Angaben der vorherigen erziehungsberechtigten Person übernehmen',
     'err.acNombre': 'Der Name der erziehungsberechtigten Person fehlt.', 'err.acDoc': 'Das Dokument der erziehungsberechtigten Person ist ungültig.', 'err.acParentesco': 'Die Verwandtschaft fehlt.', 'err.acFirma': 'Die Unterschrift der erziehungsberechtigten Person fehlt.',
@@ -4392,6 +4421,40 @@ function alCambiarActividad(){
   if (otro) $('#actividad').focus(); else $('#actividad').value = '';
 }
 
+/* ---------- Registro por enlace de un grupo del operador turístico (?g=CODIGO) ---------- */
+let GRUPO = null, GRUPO_ERROR = '';
+function pintarGrupo(){
+  const box = $('#grupoBox');
+  if (!GRUPO && !GRUPO_ERROR){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  if (GRUPO_ERROR){ $('#grupoTitulo').textContent = t(GRUPO_ERROR); $('#grupoDetalle').textContent = ''; return; }
+  $('#grupoTitulo').textContent = t('g.titulo', { n: GRUPO.nombre });
+  $('#grupoDetalle').textContent = t('g.detalle', { op: GRUPO.operador_nombre || '—', f: fmtFechaIso(GRUPO.fecha_ingreso), r: GRUPO.actividad || t('g.sinRuta') });
+}
+async function cargarGrupo(){
+  const cod = new URLSearchParams(location.search).get('g');
+  if (!cod) return;
+  const fallo = clave => {
+    GRUPO = null; GRUPO_ERROR = clave; pintarGrupo();
+    $$('.col-form > :not(#grupoBox)').forEach(el => el.classList.add('hidden'));   // con un enlace que no sirve no se muestra el formulario
+  };
+  if (!DB.cliente){ fallo('g.error'); return; }
+  try {
+    const { data, error } = await DB.cliente.rpc('grupo_publico', { p_codigo: cod });
+    if (error) throw new Error(error.message);
+    const g = data && data[0];
+    if (!g){ fallo('g.noexiste'); return; }
+    if (!g.abierto){ fallo(g.estado === 'enviado' ? 'g.cerrado' : (g.registradas >= g.personas_esperadas ? 'g.lleno' : 'g.vencido')); return; }
+    GRUPO = g; GRUPO_ERROR = ''; pintarGrupo();
+    $('#segTipo').classList.add('hidden'); $('#cardIngreso').classList.add('hidden');
+    setTipo('individual');
+    $('#fechaIngreso').value = g.fecha_ingreso;
+    const sel = $('#actividadSel');
+    if (g.actividad && [...sel.options].some(o => o.value === g.actividad)) sel.value = g.actividad;
+    else if (g.actividad){ sel.value = '__otro'; $('#actividad').value = g.actividad; }
+  } catch (e) { fallo('g.error'); }
+}
+
 async function enviar(){
   ocultarMsg('#msg'); ocultarMsg('#msgEnv');
   $('#btnRespaldo').classList.add('hidden');
@@ -4415,11 +4478,16 @@ async function enviar(){
       idioma: lang
     };
     const fila = filaDesdeCore(core, null, 'recibido');
+    if (GRUPO) fila.grupo_id = GRUPO.id;   // el registro queda atado al grupo del operador turístico
     await DB.insertar(fila);
     ultimo = { core, fila };
     mostrarEnviado();
   } catch (e) {
-    mostrarMsg('#msg', 'err', /limite_envios/.test(String(e && e.message)) ? t('sent.limite') : t('sent.error', { e: e.message }));
+    const m = String(e && e.message);
+    mostrarMsg('#msg', 'err', /limite_envios/.test(m) ? t('sent.limite')
+      : /registros_grupo_doc_uk/.test(m) ? t('g.duplicado')
+      : (GRUPO && /grupo_lleno|grupo_cerrado|row-level security/.test(m)) ? t('g.rechazado')
+      : t('sent.error', { e: e.message }));
     $('#btnRespaldo').classList.remove('hidden');
   } finally {
     btn.disabled = false; btn.textContent = t('btn.enviar');
@@ -4589,6 +4657,7 @@ function cambiarIdioma(nuevo){
   aplicarIdioma();
   renumerar();
   ['#msg', '#msgEnv'].forEach(ocultarMsg);
+  pintarGrupo();
   $('#btnGenerar').textContent = t('btn.enviar');
   if (vista === 'env' && ultimo) mostrarEnviado();
   else if (vista === 'verif') mostrarVerificacion(parametroVerif);
@@ -4625,7 +4694,7 @@ $('#btnIndividual').onclick = () => setTipo('individual');
   $('#btnCopia').onclick = descargarCopiaPDF;
   $('#btnRecibo').onclick = descargarReciboPDF;
   $('#btnRespaldo').onclick = respaldo;
-  $('#btnNuevo').onclick = () => { location.replace(location.href.split(/[?#]/)[0]); };
+  $('#btnNuevo').onclick = () => { location.replace(location.href.split(/[?#]/)[0] + (GRUPO ? '?g=' + encodeURIComponent(new URLSearchParams(location.search).get('g')) : '')); };
   construirReglas();
   aplicarIdioma();
   setTipo('individual');
@@ -4633,6 +4702,7 @@ $('#btnIndividual').onclick = () => setTipo('individual');
   $('#titulo').textContent = t('title.reg');
   document.title = t('docTitle');
   if (location.hash.startsWith('#v=')) mostrarVerificacion(decodeURIComponent(location.hash.slice(3)));
+  else cargarGrupo();
 }
 document.addEventListener('DOMContentLoaded', init);
 window.addEventListener('hashchange', () => location.reload());
