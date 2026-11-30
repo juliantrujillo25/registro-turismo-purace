@@ -37,7 +37,23 @@ header .org{grid-area:org;margin:0;font-size:12.5px}
   header h1{margin:0;align-self:end;font-size:clamp(30px,2.7vw,44px);line-height:1.12}
   header .org{align-self:start;margin-top:6px;font-size:clamp(12.5px,1vw,15px)}
 }
-.langs{position:relative}
+.langs{position:relative;display:flex;align-items:center;gap:8px}
+#btnAyuda svg{flex:none}
+@media (max-width:430px){#btnAyuda .lbl{display:none}#btnAyuda{padding:8px 10px}}
+#guia{position:fixed;inset:0;z-index:300}
+#guiaHueco{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,23,42,.64);outline:3px solid #fff;transition:top .25s,left .25s,width .25s,height .25s}
+#guiaCard{position:absolute;background:#fff;border-radius:18px;padding:20px 20px 16px;width:min(390px,calc(100vw - 24px));box-shadow:0 16px 44px rgba(15,23,42,.45)}
+#guiaCard .paso{font-size:14px;font-weight:700;color:var(--azul);letter-spacing:.04em;margin-bottom:4px}
+#guiaCard h3{margin:0 0 6px;font-family:var(--f-titulo);font-size:23px;line-height:1.15;color:#0f2a3d}
+#guiaCard p{margin:0 0 14px;font-size:16px;line-height:1.45;color:var(--texto)}
+#guiaCard .pie{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#guiaCard .pie .btn{width:auto;margin:0;padding:10px 16px;font-size:16px}
+#guiaInv{position:fixed;left:12px;right:12px;bottom:12px;max-width:460px;margin:0 auto;z-index:200;background:#fff;border-radius:16px;border-top:5px solid var(--verde);box-shadow:0 12px 36px rgba(15,23,42,.35);padding:14px 16px}
+#guiaInv p{margin:0 0 10px;font-size:16px;line-height:1.4;color:var(--texto)}
+#guiaInv .acc{display:flex;gap:8px}
+#guiaInv .btn{margin:0;padding:10px 12px;font-size:15px}
+@media (max-height:720px){#guiaCard{padding:16px 16px 12px}#guiaCard h3{font-size:20px}#guiaCard p{font-size:15px;margin-bottom:10px}}
+@media (prefers-reduced-motion:reduce){#guiaHueco{transition:none}}
 .lang-trigger{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:14px;letter-spacing:.04em;padding:8px 12px;border-radius:10px;cursor:pointer}
 .lang-trigger:hover,.lang-trigger[aria-expanded="true"]{background:rgba(255,255,255,.32)}
 .lang-trigger:focus-visible{outline:3px solid rgba(255,255,255,.7);outline-offset:2px}
@@ -142,6 +158,7 @@ ul.lista-res li::before{content:"\2715";color:#c0651a}
       <img id="logoCab" class="logo-cab" alt="Cabildo Indígena Resguardo de Puracé">
     </div>
     <div class="langs" id="langs">
+      <button type="button" class="lang-trigger" id="btnAyuda"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17.2v.01"/></svg><span class="lbl" data-i18n="tr.ayuda">Ayuda</span></button>
       <button type="button" class="lang-trigger" id="langTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Language / Idioma / Langue / Idioma / Sprache">
         <svg class="lang-globo" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z"/></svg>
         <span id="langActual">ES</span>
@@ -220,7 +237,7 @@ ul.lista-res li::before{content:"\2715";color:#c0651a}
       <h2 data-i18n="sec.acta">Acta de corresponsabilidad</h2>
       <div class="legal" id="actaOficial"></div>
       <p class="nota-p" data-i18n="leg6"></p>
-      <label class="check"><input type="checkbox" id="acepto"><span data-i18n="acepto">Leí y acepto el acta. Cada persona registrada firma en su propio recuadro.</span></label>
+      <label class="check" id="chkActa"><input type="checkbox" id="acepto"><span data-i18n="acepto">Leí y acepto el acta. Cada persona registrada firma en su propio recuadro.</span></label>
       <label class="check"><input type="checkbox" id="consent"><span data-i18n="consent">Autorizo al Cabildo Indígena de Puracé a tratar mis datos personales y de salud.</span></label>
     </div>
 
@@ -271,6 +288,20 @@ ul.lista-res li::before{content:"\2715";color:#c0651a}
 </main>
 
 <footer id="pie"></footer>
+
+<div id="guiaInv" class="hidden" role="region" aria-labelledby="guiaInvTxt">
+  <p id="guiaInvTxt" data-i18n="tr.inv">¿Primera vez? Le mostramos en un minuto cómo llenar el registro.</p>
+  <div class="acc"><button type="button" class="btn" id="guiaInvVer" data-i18n="tr.invVer">Ver guía</button><button type="button" class="btn sec" id="guiaInvNo" data-i18n="tr.invNo">No, gracias</button></div>
+</div>
+<div id="guia" class="hidden" role="dialog" aria-modal="true" aria-labelledby="guiaTitulo">
+  <div id="guiaHueco"></div>
+  <div id="guiaCard">
+    <div class="paso" id="guiaPaso"></div>
+    <h3 id="guiaTitulo"></h3>
+    <p id="guiaTexto"></p>
+    <div class="pie"><button type="button" class="btn sec" id="guiaSaltar" data-i18n="tr.saltar">Saltar</button><span style="display:flex;gap:10px;margin-left:auto"><button type="button" class="btn sec hidden" id="guiaAtras" data-i18n="tr.atras">Atrás</button><button type="button" class="btn" id="guiaSig"></button></span></div>
+  </div>
+</div>
 
 <script>
 /* ============================================================
@@ -4628,6 +4659,11 @@ Object.assign(T.en, { 'p.responsable': 'Member 1 · person in charge of the grou
 Object.assign(T.fr, { 'p.responsable': 'Membre 1 · responsable du groupe' });
 Object.assign(T.pt, { 'p.responsable': 'Integrante 1 · responsável pelo grupo' });
 Object.assign(T.de, { 'p.responsable': 'Teilnehmer 1 · verantwortliche Person der Gruppe' });
+Object.assign(T.es, {"tr.ayuda":"Ayuda","tr.paso":"Paso {n} de {m}","tr.sig":"Siguiente","tr.atras":"Atrás","tr.saltar":"Saltar","tr.fin":"Entendido","tr.inv":"¿Primera vez? Le mostramos en un minuto cómo llenar el registro.","tr.invVer":"Ver guía","tr.invNo":"No, gracias","tr.1t":"Elija su idioma","tr.1x":"El formulario está en español, inglés, francés, portugués y alemán. Si cambia de idioma no pierde lo que ya escribió.","tr.2t":"¿Viene solo o acompañado?","tr.2x":"«Grupo o familia» registra a varias personas juntas, por ejemplo dos adultos y un niño. «Una persona» es para quien viene solo.","tr.3t":"Fecha y actividad","tr.3x":"Indique el día en que va a ingresar y el sitio o la actividad que visitará.","tr.4t":"Los datos de cada persona","tr.4x":"Escriba el nombre y el documento tal como aparecen en el documento de identidad. Los campos con * son obligatorios.","tr.5t":"La firma","tr.5x":"Firme con el dedo (o con el mouse) dentro del recuadro. Cada persona firma el suyo. «Borrar firma» le deja empezar de nuevo.","tr.6t":"Agregue a su familia o grupo","tr.6x":"Pulse este botón para añadir a otra persona, cada una con sus datos y su firma. Si alguien tiene menos de 18 años, el formulario pide los datos y la firma de un adulto responsable.","tr.7t":"Lea y acepte el acta","tr.7x":"Lea el acta de corresponsabilidad y marque las dos casillas: la aceptación del acta y la autorización para tratar sus datos.","tr.8t":"Envíe el registro","tr.8x":"Al enviar recibe un folio y puede descargar su recibo y el acta en PDF. Guarde el folio: el Cabildo lo usa para revisar el pago y las condiciones."});
+Object.assign(T.en, {"tr.ayuda":"Help","tr.paso":"Step {n} of {m}","tr.sig":"Next","tr.atras":"Back","tr.saltar":"Skip","tr.fin":"Got it","tr.inv":"First time here? We’ll show you in a minute how to fill in the registration.","tr.invVer":"Show me","tr.invNo":"No, thanks","tr.1t":"Choose your language","tr.1x":"The form is available in Spanish, English, French, Portuguese and German. Changing language does not erase what you have already typed.","tr.2t":"Alone or with company?","tr.2x":"“Group or family” registers several people together, for example two adults and a child. “One person” is for someone coming alone.","tr.3t":"Date and activity","tr.3x":"Enter the day you will arrive and the site or activity you will visit.","tr.4t":"Details of each person","tr.4x":"Write the name and document number exactly as shown on the identity document. Fields marked * are required.","tr.5t":"The signature","tr.5x":"Sign with your finger (or the mouse) inside the box. Each person signs their own. “Clear signature” lets you start over.","tr.6t":"Add your family or group","tr.6x":"Press this button to add another person, each with their own details and signature. If someone is under 18, the form asks for the details and signature of a responsible adult.","tr.7t":"Read and accept the agreement","tr.7x":"Read the co-responsibility agreement and tick both boxes: acceptance of the agreement and permission to process your data.","tr.8t":"Send the registration","tr.8x":"When you send it you get a folio number and can download your receipt and the agreement as PDF. Keep the folio: the Cabildo uses it to review payment and conditions."});
+Object.assign(T.fr, {"tr.ayuda":"Aide","tr.paso":"Étape {n} sur {m}","tr.sig":"Suivant","tr.atras":"Retour","tr.saltar":"Passer","tr.fin":"Compris","tr.inv":"Première fois ? Nous vous montrons en une minute comment remplir l’inscription.","tr.invVer":"Voir le guide","tr.invNo":"Non, merci","tr.1t":"Choisissez votre langue","tr.1x":"Le formulaire existe en espagnol, anglais, français, portugais et allemand. Changer de langue n’efface pas ce que vous avez déjà saisi.","tr.2t":"Seul ou accompagné ?","tr.2x":"« Groupe ou famille » inscrit plusieurs personnes ensemble, par exemple deux adultes et un enfant. « Une personne » est pour qui vient seul.","tr.3t":"Date et activité","tr.3x":"Indiquez le jour de votre arrivée et le site ou l’activité que vous visiterez.","tr.4t":"Les données de chaque personne","tr.4x":"Saisissez le nom et le numéro de document tels qu’ils figurent sur la pièce d’identité. Les champs marqués * sont obligatoires.","tr.5t":"La signature","tr.5x":"Signez avec le doigt (ou la souris) dans le cadre. Chaque personne signe le sien. « Effacer la signature » permet de recommencer.","tr.6t":"Ajoutez votre famille ou votre groupe","tr.6x":"Appuyez sur ce bouton pour ajouter une autre personne, chacune avec ses données et sa signature. Si quelqu’un a moins de 18 ans, le formulaire demande les données et la signature d’un adulte responsable.","tr.7t":"Lisez et acceptez l’acte","tr.7x":"Lisez l’acte de coresponsabilité et cochez les deux cases : l’acceptation de l’acte et l’autorisation de traiter vos données.","tr.8t":"Envoyez l’inscription","tr.8x":"À l’envoi, vous recevez un numéro de folio et pouvez télécharger votre reçu et l’acte en PDF. Gardez le folio : le Cabildo s’en sert pour vérifier le paiement et les conditions."});
+Object.assign(T.pt, {"tr.ayuda":"Ajuda","tr.paso":"Passo {n} de {m}","tr.sig":"Seguinte","tr.atras":"Voltar","tr.saltar":"Saltar","tr.fin":"Entendido","tr.inv":"Primeira vez? Mostramos-lhe em um minuto como preencher o registo.","tr.invVer":"Ver guia","tr.invNo":"Não, obrigado","tr.1t":"Escolha o seu idioma","tr.1x":"O formulário está disponível em espanhol, inglês, francês, português e alemão. Mudar de idioma não apaga o que já escreveu.","tr.2t":"Vem sozinho ou acompanhado?","tr.2x":"«Grupo ou família» regista várias pessoas em conjunto, por exemplo dois adultos e uma criança. «Uma pessoa» é para quem vem sozinho.","tr.3t":"Data e atividade","tr.3x":"Indique o dia em que vai entrar e o local ou a atividade que visitará.","tr.4t":"Os dados de cada pessoa","tr.4x":"Escreva o nome e o número do documento tal como constam no documento de identificação. Os campos com * são obrigatórios.","tr.5t":"A assinatura","tr.5x":"Assine com o dedo (ou com o rato) dentro do quadro. Cada pessoa assina o seu. «Apagar assinatura» permite recomeçar.","tr.6t":"Adicione a sua família ou grupo","tr.6x":"Prima este botão para adicionar outra pessoa, cada uma com os seus dados e a sua assinatura. Se alguém tiver menos de 18 anos, o formulário pede os dados e a assinatura de um adulto responsável.","tr.7t":"Leia e aceite o termo","tr.7x":"Leia o termo de corresponsabilidade e marque as duas caixas: a aceitação do termo e a autorização para tratar os seus dados.","tr.8t":"Envie o registo","tr.8x":"Ao enviar, recebe um folio e pode descarregar o recibo e o termo em PDF. Guarde o folio: o Cabildo usa-o para verificar o pagamento e as condições."});
+Object.assign(T.de, {"tr.ayuda":"Hilfe","tr.paso":"Schritt {n} von {m}","tr.sig":"Weiter","tr.atras":"Zurück","tr.saltar":"Überspringen","tr.fin":"Verstanden","tr.inv":"Zum ersten Mal hier? Wir zeigen Ihnen in einer Minute, wie Sie die Anmeldung ausfüllen.","tr.invVer":"Anleitung ansehen","tr.invNo":"Nein, danke","tr.1t":"Sprache wählen","tr.1x":"Das Formular gibt es auf Spanisch, Englisch, Französisch, Portugiesisch und Deutsch. Ein Sprachwechsel löscht nichts von dem, was Sie schon eingegeben haben.","tr.2t":"Allein oder in Begleitung?","tr.2x":"„Gruppe oder Familie“ meldet mehrere Personen gemeinsam an, zum Beispiel zwei Erwachsene und ein Kind. „Eine Person“ ist für alle, die allein kommen.","tr.3t":"Datum und Aktivität","tr.3x":"Geben Sie den Tag Ihres Besuchs und den Ort oder die Aktivität an.","tr.4t":"Angaben zu jeder Person","tr.4x":"Tragen Sie Namen und Dokumentnummer so ein, wie sie im Ausweis stehen. Mit * markierte Felder sind Pflichtfelder.","tr.5t":"Die Unterschrift","tr.5x":"Unterschreiben Sie mit dem Finger (oder der Maus) im Feld. Jede Person unterschreibt in ihrem eigenen Feld. Mit „Unterschrift löschen“ können Sie neu beginnen.","tr.6t":"Familie oder Gruppe hinzufügen","tr.6x":"Tippen Sie auf diese Schaltfläche, um eine weitere Person hinzuzufügen – jeweils mit eigenen Angaben und Unterschrift. Ist jemand unter 18 Jahren, verlangt das Formular die Angaben und die Unterschrift einer verantwortlichen erwachsenen Person.","tr.7t":"Erklärung lesen und akzeptieren","tr.7x":"Lesen Sie die Mitverantwortungserklärung und setzen Sie beide Häkchen: Zustimmung zur Erklärung und Einwilligung in die Datenverarbeitung.","tr.8t":"Anmeldung absenden","tr.8x":"Nach dem Absenden erhalten Sie eine Folio-Nummer und können Quittung und Erklärung als PDF herunterladen. Bewahren Sie das Folio auf: Der Cabildo prüft damit Zahlung und Bedingungen."});
 Object.assign(T.es, { 'btn.agregarOtra': '+ Agregar otra persona (familia o acompañantes)', 'p.persona': 'Persona {n}', 'g.familia': 'Si viene con su familia o con acompañantes, pulse «Agregar otra persona» para registrarlos juntos; cada uno firma su acta (los menores, con su acudiente).', 'g.faltaCupo': 'No hay lugar en el grupo para todas estas personas. Quite a alguien o hable con su operador turístico.', 'g.docRepetido': 'dos personas tienen el mismo documento.', 'sent.nRegistros': '{n} registros' });
 Object.assign(T.en, { 'btn.agregarOtra': '+ Add another person (family or companions)', 'p.persona': 'Person {n}', 'g.familia': 'If you come with family or companions, press “Add another person” to register them together; each person signs their own agreement (minors, with a guardian).', 'g.faltaCupo': 'There is not enough room in the group for all these people. Remove someone or talk to your tour operator.', 'g.docRepetido': 'two people have the same document number.', 'sent.nRegistros': '{n} registrations' });
 Object.assign(T.fr, { 'btn.agregarOtra': '+ Ajouter une autre personne (famille ou accompagnants)', 'p.persona': 'Personne {n}', 'g.familia': 'Si vous venez en famille ou avec des accompagnants, appuyez sur « Ajouter une autre personne » pour les inscrire ensemble ; chacun signe son acte (les mineurs, avec un représentant).', 'g.faltaCupo': 'Il n’y a pas assez de places dans le groupe pour toutes ces personnes. Retirez quelqu’un ou parlez à votre opérateur.', 'g.docRepetido': 'deux personnes ont le même numéro de document.', 'sent.nRegistros': '{n} inscriptions' });
@@ -4743,6 +4779,7 @@ function cambiarIdioma(nuevo){
   document.title = t('docTitle');
   pintarPie();
   aplicarIdioma();
+  ayudaEtiqueta();
   renumerar();
   ['#msg', '#msgEnv'].forEach(ocultarMsg);
   pintarGrupo();
@@ -4779,6 +4816,7 @@ $('#btnIndividual').onclick = () => setTipo('individual');
   $('#btnGrupo').onclick = () => setTipo('grupo');
   $('#btnAgregar').onclick = () => { agregarPersona(); };
   $('#btnGenerar').onclick = enviar;
+  configurarGuia();
   $('#btnCopia').onclick = descargarCopiaPDF;
   $('#btnRecibo').onclick = descargarReciboPDF;
   $('#btnRespaldo').onclick = respaldo;
@@ -4791,6 +4829,82 @@ $('#btnIndividual').onclick = () => setTipo('individual');
   document.title = t('docTitle');
   if (location.hash.startsWith('#v=')) mostrarVerificacion(decodeURIComponent(location.hash.slice(3)));
   else cargarGrupo();
+}
+/* ---------- Guía de llenado (se ofrece una vez; siempre disponible con «Ayuda») ---------- */
+const GUIA = [
+  { sel: '#langTrigger', k: 1 },
+  { sel: '#segTipo', k: 2 },
+  { sel: '#cardIngreso', k: 3 },
+  { sel: '#listaPersonas .persona [data-f="nombre"]', k: 4 },
+  { sel: '#listaPersonas .persona canvas[data-f="firma"]', k: 5 },
+  { sel: '#btnAgregar', k: 6 },
+  { sel: '#chkActa', k: 7 },
+  { sel: '#btnGenerar', k: 8 }
+];
+const GUIA_CLAVE = 'pc-guia-visitante';
+let guiaAct = GUIA, guiaI = 0, guiaOn = false;
+function guiaMarcar(){ try { localStorage.setItem(GUIA_CLAVE, '1'); } catch (e) {} }
+function guiaCerrar(){
+  guiaOn = false; $('#guia').classList.add('hidden'); guiaMarcar();
+  window.removeEventListener('resize', guiaPosicionar);
+  window.removeEventListener('scroll', guiaPosicionar);
+  try { $('#btnAyuda').focus({ preventScroll: true }); } catch (e) {}
+}
+function guiaPosicionar(){
+  if (!guiaOn) return;
+  const el = document.querySelector(guiaAct[guiaI].sel), hueco = $('#guiaHueco'), card = $('#guiaCard');
+  if (!el){ hueco.style.cssText = 'top:-9999px;left:-9999px;width:0;height:0'; card.style.top = '16px'; card.style.left = '12px'; return; }
+  const r = el.getBoundingClientRect(), m = 6;
+  const top = r.top - m, left = r.left - m, w = r.width + 2 * m, h = r.height + 2 * m;
+  hueco.style.top = top + 'px'; hueco.style.left = left + 'px'; hueco.style.width = w + 'px'; hueco.style.height = h + 'px';
+  const alto = card.offsetHeight, ancho = card.offsetWidth, vw = window.innerWidth, vh = window.innerHeight;
+  let ct = top + h + 14;
+  if (ct + alto > vh - 8) ct = top - alto - 14;
+  if (ct < 8) ct = Math.max(8, Math.min(vh - alto - 8, vh / 2 - alto / 2));
+  card.style.top = ct + 'px';
+  card.style.left = Math.max(12, Math.min(left, vw - ancho - 12)) + 'px';
+}
+function guiaPaso(){
+  const p = guiaAct[guiaI], ultimo = guiaI === guiaAct.length - 1, el = document.querySelector(p.sel);
+  $('#guiaPaso').textContent = t('tr.paso', { n: guiaI + 1, m: guiaAct.length });
+  $('#guiaTitulo').textContent = t('tr.' + p.k + 't'); $('#guiaTexto').textContent = t('tr.' + p.k + 'x');
+  $('#guiaSig').textContent = t(ultimo ? 'tr.fin' : 'tr.sig');
+  $('#guiaSaltar').classList.toggle('hidden', ultimo);
+  $('#guiaAtras').classList.toggle('hidden', guiaI === 0);
+  if (el){ el.scrollIntoView({ behavior: 'instant', block: 'start' }); window.scrollBy(0, -80); }
+  guiaPosicionar();
+  [120, 400, 900].forEach(ms => setTimeout(guiaPosicionar, ms));
+  $('#guiaSig').focus({ preventScroll: true });
+}
+function guiaIniciar(){
+  if (guiaOn || vista !== 'reg') return;
+  $('#guiaInv').classList.add('hidden');
+  // Solo los pasos que existen y se ven ahora (con el enlace de un grupo no hay selector ni fecha)
+  guiaAct = GUIA.filter(p => { const el = document.querySelector(p.sel); return !!el && el.getBoundingClientRect().height > 0; });
+  if (!guiaAct.length) return;
+  guiaOn = true; guiaI = 0;
+  $('#guia').classList.remove('hidden');
+  window.addEventListener('resize', guiaPosicionar);
+  window.addEventListener('scroll', guiaPosicionar, { passive: true });
+  guiaPaso();
+}
+function guiaInvitar(){
+  if (vista !== 'reg' || guiaOn || location.hash.startsWith('#v=')) return;
+  try { if (localStorage.getItem(GUIA_CLAVE) === '1') return; } catch (e) {}
+  guiaMarcar();
+  $('#guiaInv').classList.remove('hidden');
+}
+function ayudaEtiqueta(){ $('#btnAyuda').setAttribute('aria-label', t('tr.ayuda')); }
+function configurarGuia(){
+  ayudaEtiqueta();
+  $('#btnAyuda').onclick = guiaIniciar;
+  $('#guiaInvVer').onclick = guiaIniciar;
+  $('#guiaInvNo').onclick = () => $('#guiaInv').classList.add('hidden');
+  $('#guiaSig').onclick = () => { if (guiaI >= guiaAct.length - 1){ guiaCerrar(); return; } guiaI++; guiaPaso(); };
+  $('#guiaAtras').onclick = () => { if (guiaI > 0){ guiaI--; guiaPaso(); } };
+  $('#guiaSaltar').onclick = guiaCerrar;
+  document.addEventListener('keydown', ev => { if (guiaOn && ev.key === 'Escape'){ ev.preventDefault(); guiaCerrar(); } });
+  setTimeout(guiaInvitar, 1800);
 }
 document.addEventListener('DOMContentLoaded', init);
 window.addEventListener('hashchange', () => location.reload());
