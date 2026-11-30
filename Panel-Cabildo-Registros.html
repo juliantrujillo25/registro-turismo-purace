@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#005584">
 <title>Panel del Cabildo · Registros de ingreso</title>
 <style>
 /* Tipografías: EB Garamond (títulos y cifras) y Public Sans (texto), las mismas de la presentación y de las guías impresas */
@@ -238,6 +239,16 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:23px;font-weight:700;margin:4px
 .hoy-vacio b{display:block;font-family:var(--f-titulo);color:#0f2a3d;font-size:26px;font-weight:700;margin:6px 0 4px}
 .hoy-vacio .acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .hoy-vacio p{margin:0 auto;max-width:460px}
+/* Recorrido de primer uso */
+#tour{position:fixed;inset:0;z-index:300}
+#tourHueco{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,23,42,.64);outline:3px solid #fff;transition:top .25s,left .25s,width .25s,height .25s}
+#tourCard{position:absolute;background:#fff;border-radius:18px;padding:20px 20px 16px;width:min(390px,calc(100vw - 24px));box-shadow:0 16px 44px rgba(15,23,42,.45)}
+#tourCard .paso{font-size:14px;font-weight:700;color:var(--azul);letter-spacing:.04em;margin-bottom:4px}
+#tourCard h3{margin:0 0 6px;font-family:var(--f-titulo);font-size:25px;line-height:1.15;color:#0f2a3d}
+#tourCard p{margin:0 0 14px;font-size:16px;line-height:1.45;color:var(--texto)}
+#tourCard .pie{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#tourCard .pie .btn{min-width:120px}
+@media (prefers-reduced-motion:reduce){#tourHueco{transition:none}}
 .login{max-width:440px;margin:30px auto}
 .login input{width:100%;margin-bottom:12px}
 .login .btn{width:100%}
@@ -401,6 +412,7 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:23px;font-weight:700;margin:4px
           <button type="button" role="menuitem" data-ir="secExportar">Exportar e importar</button>
           <button type="button" role="menuitem" data-ir="secCuenta">Mi cuenta</button>
           <button type="button" role="menuitem" data-ir="secOperadores">Operadores del panel</button>
+          <button type="button" role="menuitem" data-tour="1">Ver el recorrido de ayuda</button>
         </div>
       </div>
     </nav>
@@ -411,7 +423,7 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:23px;font-weight:700;margin:4px
       <p class="nota-p" id="hoyFecha" style="margin:2px 0 0"></p>
       <div class="hoy-kpis" id="hoyKpis"></div>
       <h3 class="hoy-tit">Necesita su atención</h3>
-      <div id="hoyLista"></div>
+      <div id="hoyLista"><div class="hoy-vacio"><p>Cargando los registros…</p></div></div>
     </section>
 
     <!-- RESUMEN -->
@@ -559,6 +571,15 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:23px;font-weight:700;margin:4px
 </main>
 
 <!-- Detalle de un registro -->
+<div id="tour" class="oculto" role="dialog" aria-modal="true" aria-labelledby="tourTitulo">
+  <div id="tourHueco"></div>
+  <div id="tourCard">
+    <div class="paso" id="tourPaso"></div>
+    <h3 id="tourTitulo"></h3>
+    <p id="tourTexto"></p>
+    <div class="pie"><button class="btn sec" type="button" id="tourSaltar">Saltar</button><button class="btn" type="button" id="tourSig">Siguiente</button></div>
+  </div>
+</div>
 <div id="avisos" aria-live="polite" aria-atomic="false"></div>
 <dialog id="dlgConf" class="conf" aria-labelledby="confTitulo">
   <h3 id="confTitulo"></h3>
@@ -4531,6 +4552,59 @@ const gruposAbiertos = new Set();      // grupos desplegados en la lista
 let guias = [], ajustes = { cupo_diario: 30 }, cupoFechas = [], calSel = null;
 let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
+/* ---------- Recorrido de primer uso: 3 pasos, se puede saltar y se puede volver a ver ---------- */
+const TOUR = [
+  { sel: '#hoyKpis', t: 'Cómo va el día', x: 'Estos números le dicen cuántas personas ingresan hoy frente al cupo, cuántos registros faltan por revisar y cuántos ya están habilitados.' },
+  { sel: '#hoyLista .hoy-card, #hoyLista .hoy-vacio', t: 'Un botón por paso', x: 'En cada tarjeta, el botón grande es lo que sigue: revisar el pago y las condiciones, generar la constancia y enviarla por WhatsApp.' },
+  { sel: '.navbar', t: 'Para moverse por el panel', x: 'Hoy, Registros, Calendario y Más (verificar una constancia, exportar y su cuenta). Si le cuesta leer, arriba está el botón Letra grande.' }
+];
+let tourI = 0, tourActivo = false;
+const zoomPagina = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+function tourMarcarVisto(){ try { localStorage.setItem('pc-tour-visto', '1'); } catch (e) {} }
+function tourCerrar(){
+  tourActivo = false; $('#tour').classList.add('oculto'); tourMarcarVisto();
+  window.removeEventListener('resize', tourPosicionar);
+  window.removeEventListener('scroll', tourPosicionar);
+}
+function tourPosicionar(){
+  if (!tourActivo) return;
+  const p = TOUR[tourI], el = document.querySelector(p.sel);
+  const z = zoomPagina(), hueco = $('#tourHueco'), card = $('#tourCard');
+  if (!el){ hueco.style.cssText = 'top:-9999px;left:-9999px;width:0;height:0'; card.style.top = '16px'; card.style.left = '12px'; return; }
+  const r = el.getBoundingClientRect(), m = 6;
+  const top = r.top / z - m, left = r.left / z - m, w = r.width / z + 2 * m, h = r.height / z + 2 * m;
+  hueco.style.top = top + 'px'; hueco.style.left = left + 'px'; hueco.style.width = w + 'px'; hueco.style.height = h + 'px';
+  const alto = card.offsetHeight, ancho = card.offsetWidth, vw = window.innerWidth / z, vh = window.innerHeight / z;
+  let ct = top + h + 14;
+  if (ct + alto > vh - 8) ct = top - alto - 14;
+  if (ct < 8) ct = Math.max(8, Math.min(vh - alto - 8, vh / 2 - alto / 2));
+  card.style.top = ct + 'px';
+  card.style.left = Math.max(12, Math.min(left, vw - ancho - 12)) + 'px';
+}
+function tourPaso(){
+  const p = TOUR[tourI], el = document.querySelector(p.sel);
+  $('#tourPaso').textContent = 'Paso ' + (tourI + 1) + ' de ' + TOUR.length;
+  $('#tourTitulo').textContent = p.t; $('#tourTexto').textContent = p.x;
+  $('#tourSig').textContent = tourI === TOUR.length - 1 ? 'Entendido' : 'Siguiente';
+  $('#tourSaltar').classList.toggle('oculto', tourI === TOUR.length - 1);
+  if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' });
+  tourPosicionar();
+  [120, 400, 900].forEach(ms => setTimeout(tourPosicionar, ms));
+  $('#tourSig').focus();
+}
+function iniciarTour(forzar){
+  if (!forzar){ try { if (localStorage.getItem('pc-tour-visto') === '1') return; } catch (e) {} }
+  if (tourActivo || $('#principal').classList.contains('oculto')) return;
+  tourActivo = true; tourI = 0;
+  $('#tour').classList.remove('oculto');
+  window.addEventListener('resize', tourPosicionar);
+  window.addEventListener('scroll', tourPosicionar, { passive: true });
+  tourPaso();
+}
+$('#tourSig').onclick = () => { if (tourI >= TOUR.length - 1){ tourCerrar(); avisar('Listo. Puede volver a ver este recorrido en Más › Ver el recorrido de ayuda.', 'ok'); return; } tourI++; tourPaso(); };
+$('#tourSaltar').onclick = () => { tourCerrar(); avisar('Puede ver el recorrido cuando quiera en Más › Ver el recorrido de ayuda.', 'ok'); };
+document.addEventListener('keydown', ev => { if (tourActivo && ev.key === 'Escape'){ ev.preventDefault(); tourCerrar(); } });
+
 /* ---------- Iconos (dibujados aquí, sin depender de internet) ---------- */
 const ICO = {
   check: '<path d="M5 12l5 5L20 7"/>',
@@ -4740,6 +4814,9 @@ const csvCelda = v => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.t
 const csvTexto = filas => '﻿' + filas.map(f => f.map(csvCelda).join(';')).join('\r\n');
 
 /* ---------- Lista y resumen ---------- */
+let falloCargaAvisado = false;
+window.addEventListener('offline', () => avisar('Sin conexión a internet. Lo que haga no se guardará hasta que vuelva la señal.', 'err'));
+window.addEventListener('online', () => { avisar('Volvió la conexión.', 'ok'); if (typeof cargar === 'function' && $('#principal') && !$('#principal').classList.contains('oculto')) cargar(); });
 async function cargar(){
   try {
     registros = await DB.listar();
@@ -4748,10 +4825,12 @@ async function cargar(){
     ajustes = await DB.leerAjustes();
     cupoFechas = await DB.cupoFechas();
     if (document.activeElement !== $('#cupoGeneral')) $('#cupoGeneral').value = ajustes.cupo_diario;
+    falloCargaAvisado = false;
     pintarResumen(); pintarHoy(); pintarLista(); pintarCalendario(); pintarGraficos();
     $('#actualizado').textContent = 'Actualizado ' + horaActual();
   } catch (e) {
     aviso($('#msgImp'), 'err', 'No se pudo leer los registros: ' + esc(humano(e)));
+    if (!falloCargaAvisado){ falloCargaAvisado = true; avisar('No se pudo leer los registros. ' + humano(e), 'err'); }
   }
 }
 function pintarResumen(){
@@ -6052,6 +6131,7 @@ async function mostrarPrincipal(){
   await cargar();
   cargarEliminaciones();
   if (!temporizador) temporizador = setInterval(cargar, 20000);
+  setTimeout(() => iniciarTour(false), 900);
 }
 async function iniciar(){
   DB.iniciar();
@@ -6149,6 +6229,7 @@ function init(){
     $$('#listaMas [data-ir]').forEach(x => x.classList.toggle('oculto', !!(document.getElementById(x.dataset.ir) || { classList: { contains: () => true } }).classList.contains('oculto')));
     $('#menuMas').classList.toggle('abierto', ab); $('#btnMas').setAttribute('aria-expanded', String(ab));
   };
+  $('#listaMas [data-tour]').onclick = () => { $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); iniciarTour(true); };
   $$('#listaMas [data-ir]').forEach(b => b.onclick = () => { $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); irA(b.dataset.ir); });
   document.addEventListener('click', ev => { if (!ev.target.closest('#menuMas')){ $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); } });
   $$('.stat.tocable').forEach(el => {
