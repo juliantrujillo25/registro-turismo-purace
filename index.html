@@ -4366,7 +4366,7 @@ function actualizarAcudiente(card){
 function renumerar(){
   const cards = $$('.persona', $('#listaPersonas'));
   cards.forEach((c, i) => {
-    c.querySelector('.titulo-persona').textContent = tipo === 'grupo' ? t('p.integrante', { n: i + 1 }) : (GRUPO && cards.length > 1 ? t('p.persona', { n: i + 1 }) : t('p.titulo'));
+    c.querySelector('.titulo-persona').textContent = tipo === 'grupo' ? (i === 0 ? t('p.responsable') : t('p.integrante', { n: i + 1 })) : (GRUPO && cards.length > 1 ? t('p.persona', { n: i + 1 }) : t('p.titulo'));
     c.querySelector('[data-act="quitar"]').classList.toggle('hidden', !(tipo === 'grupo' || GRUPO) || cards.length <= 1);
   });
 }
@@ -4374,7 +4374,7 @@ function setTipo(nuevo){
   tipo = nuevo;
   $('#btnIndividual').setAttribute('aria-pressed', nuevo === 'individual');
   $('#btnGrupo').setAttribute('aria-pressed', nuevo === 'grupo');
-  $('#liderBox').classList.toggle('hidden', nuevo !== 'grupo');
+  $('#liderBox').classList.add('hidden');   // el responsable del grupo es el primer integrante
   $('#btnAgregar').classList.toggle('hidden', nuevo !== 'grupo');
   const cards = $$('.persona', $('#listaPersonas'));
   if (nuevo === 'individual') cards.slice(1).forEach(quitarPersona);
@@ -4424,10 +4424,6 @@ function validar(){
     errs.push({ el, texto });
   };
   if (!$('#fechaIngreso').value) marcar($('#fechaIngreso'), t('err.fecha'));
-  if (tipo === 'grupo'){
-    if (!$('#liderNombre').value.trim()) marcar($('#liderNombre'), t('err.liderNombre'));
-    if (!telValido($('#liderTelefono').value)) marcar($('#liderTelefono'), t('err.liderTel'));
-  }
   $$('.persona').forEach((card, i) => {
     const p = leerPersona(card);
     const pre = tipo === 'grupo' ? t('err.member', { n: i + 1 }) : '';
@@ -4534,7 +4530,7 @@ async function enviar(){
       const core = { ...cores[0], personas: cores.map(c => c.personas[0]), folios: cores.map(c => c.folio) };
       ultimo = { core, fila: filas[0] };
     } else {
-      const core = { folio: generarFolio(creado), ...base, lider: tipo === 'grupo' ? { nombre: $('#liderNombre').value.trim(), telefono: $('#liderTelefono').value.trim() } : null, personas };
+      const core = { folio: generarFolio(creado), ...base, lider: tipo === 'grupo' ? { nombre: personas[0].nombre, telefono: personas[0].telefono } : null, personas };
       const fila = filaDesdeCore(core, null, 'recibido');
       if (GRUPO) fila.grupo_id = GRUPO.id;   // el registro queda atado al grupo del operador turístico
       await DB.insertar(fila);
@@ -4627,6 +4623,11 @@ function mostrarVerificacion(parametro){
 
 /* Firma electrónica de la constancia: la base la recalcula con su clave al consultar */
 // Sin señal de internet: un aviso claro en lugar del mensaje técnico del navegador
+Object.assign(T.es, { 'p.responsable': 'Integrante 1 · responsable del grupo' });
+Object.assign(T.en, { 'p.responsable': 'Member 1 · person in charge of the group' });
+Object.assign(T.fr, { 'p.responsable': 'Membre 1 · responsable du groupe' });
+Object.assign(T.pt, { 'p.responsable': 'Integrante 1 · responsável pelo grupo' });
+Object.assign(T.de, { 'p.responsable': 'Teilnehmer 1 · verantwortliche Person der Gruppe' });
 Object.assign(T.es, { 'btn.agregarOtra': '+ Agregar otra persona (familia o acompañantes)', 'p.persona': 'Persona {n}', 'g.familia': 'Si viene con su familia o con acompañantes, pulse «Agregar otra persona» para registrarlos juntos; cada uno firma su acta (los menores, con su acudiente).', 'g.faltaCupo': 'No hay lugar en el grupo para todas estas personas. Quite a alguien o hable con su operador turístico.', 'g.docRepetido': 'dos personas tienen el mismo documento.', 'sent.nRegistros': '{n} registros' });
 Object.assign(T.en, { 'btn.agregarOtra': '+ Add another person (family or companions)', 'p.persona': 'Person {n}', 'g.familia': 'If you come with family or companions, press “Add another person” to register them together; each person signs their own agreement (minors, with a guardian).', 'g.faltaCupo': 'There is not enough room in the group for all these people. Remove someone or talk to your tour operator.', 'g.docRepetido': 'two people have the same document number.', 'sent.nRegistros': '{n} registrations' });
 Object.assign(T.fr, { 'btn.agregarOtra': '+ Ajouter une autre personne (famille ou accompagnants)', 'p.persona': 'Personne {n}', 'g.familia': 'Si vous venez en famille ou avec des accompagnants, appuyez sur « Ajouter une autre personne » pour les inscrire ensemble ; chacun signe son acte (les mineurs, avec un représentant).', 'g.faltaCupo': 'Il n’y a pas assez de places dans le groupe pour toutes ces personnes. Retirez quelqu’un ou parlez à votre opérateur.', 'g.docRepetido': 'deux personnes ont le même numéro de document.', 'sent.nRegistros': '{n} inscriptions' });
