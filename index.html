@@ -3541,6 +3541,16 @@ const DB = {
     if (m[fila.folio]) throw new Error('folio repetido');
     m[fila.folio] = fila; guardarLocal(m);
   },
+  async insertarVarios(filas){
+    if (this.cliente){
+      const { error } = await this.cliente.from('registros').insert(filas);
+      if (error) throw new Error(error.message);
+      return;
+    }
+    const m = leerLocal();
+    if (filas.some(f => m[f.folio])) throw new Error('folio repetido');
+    filas.forEach(f => { m[f.folio] = f; }); guardarLocal(m);
+  },
   async upsert(fila){
     if (this.cliente){
       const { error } = await this.cliente.from('registros').upsert(fila, { onConflict: 'folio' });
@@ -4148,6 +4158,7 @@ function dibujarActaAcudiente(pg, d, p, f, folio, numeroActa, nombreFirmaAc, tam
 }
 
 async function actaPDF(datos, folio){
+  const folioDe = i => Array.isArray(folio) ? folio[i] : folio;
   const f = horaColombia(datos.creado);
   const numeroActa = `PUR-${f.yyyy}${f.mm}${f.dd}-${f.hh}${f.mi}`;
   const imagenes = await logosActaPDF();
@@ -4160,7 +4171,7 @@ async function actaPDF(datos, folio){
     let pg = null;
     for (const tam of [9.4, 9.0, 8.6, 8.2, 7.8]){
       const prueba = new PaginaPDF();
-      const fin = dibujarActa(prueba, datos, p, f, folio, numeroActa, nombreFirma, tam);
+      const fin = dibujarActa(prueba, datos, p, f, folioDe(i), numeroActa, nombreFirma, tam);
       pg = prueba;
       if (fin <= PH - 108) break;   // deja sitio abajo para los tres logos del pie
     }
@@ -4169,7 +4180,7 @@ async function actaPDF(datos, folio){
       const nombreFirmaAc = p.acudiente.firma ? `FirmaAc${i}` : null;
       if (nombreFirmaAc) imagenes[nombreFirmaAc] = await imagenParaPDF(p.acudiente.firma, 600, 200);
       const pa = new PaginaPDF();
-      dibujarActaAcudiente(pa, datos, p, f, folio, numeroActa, nombreFirmaAc, 9.4);
+      dibujarActaAcudiente(pa, datos, p, f, folioDe(i), numeroActa, nombreFirmaAc, 9.4);
       paginas.push(pa);
     }
   }
@@ -4199,7 +4210,7 @@ async function reciboPDF(core, fila){
   ctx.y = y;
   const anchos = [112, 140, 100, AN - 112 - 140 - 100];
   tablaPDF(ctx, L, anchos, [
-    [etq(t('v.folio')), { t: core.folio, bold: true }, etq(cap(t('c.pdf.fecha'))), { t: fmtFechaIso(core.fechaIngreso) }],
+    [etq(t('v.folio')), { t: core.folios ? core.folios[0] + ' (+' + (core.folios.length - 1) + ')' : core.folio, bold: true }, etq(cap(t('c.pdf.fecha'))), { t: fmtFechaIso(core.fechaIngreso) }],
     [etq(cap(t('c.pdf.act'))), { t: core.actividad || '—', span: 3 }],
     ...(core.lider ? [[etq(t('v.titular')), { t: `${core.lider.nombre || '—'}  ·  ${core.lider.telefono || ''}`, span: 3 }]] : []),
     [etq(t('sent.estado')), { t: t('sent.recibido'), span: 3 }],
@@ -4208,12 +4219,12 @@ async function reciboPDF(core, fila){
 
   ctx.y = seccionPDF(ctx.pg, ctx.y, (core.tipo === 'grupo' ? t('c.integrantesReg') : t('c.personaReg')).toUpperCase());
   const cab = tt => ({ t: tt, bold: true, fill: PDF_TEXTO, color: '#ffffff' });
-  const filas = [[cab('#'), cab(t('c.th.nombre')), cab(t('c.th.doc')), cab(t('c.th.tel'))]];
+  const filas = [[cab('#'), cab(t('c.th.nombre')), cab(t('c.th.doc')), cab(core.folios ? t('v.folio') : t('c.th.tel'))]];
   core.personas.forEach((p, i) => filas.push([
     { t: String(i + 1), fill: i % 2 ? PDF_FONDO : '#ffffff' },
     { t: (p.nombre || '—') + (p.acudiente ? `  (${t('ac.titulo')}: ${p.acudiente.nombre || '—'})` : ''), bold: true, fill: i % 2 ? PDF_FONDO : '#ffffff' },
     { t: `${p.docTipo || ''} ${p.docNumero || ''}`.trim(), fill: i % 2 ? PDF_FONDO : '#ffffff' },
-    { t: p.telefono || '—', fill: i % 2 ? PDF_FONDO : '#ffffff' },
+    { t: core.folios ? core.folios[i] : (p.telefono || '—'), fill: i % 2 ? PDF_FONDO : '#ffffff' },
   ]));
   tablaPDF(ctx, L, [28, AN - 28 - 130 - 110, 130, 110], filas, 9.4);
   ctx.y += 14;
@@ -4317,6 +4328,13 @@ function agregarPersona(){
   card.querySelector('[data-act="copiarAc"]').onclick = () => copiarAcudiente(card);
   card.querySelector('[data-f="edad"]').addEventListener('input', () => actualizarAcudiente(card));
   card.querySelector('[data-act="quitar"]').onclick = () => quitarPersona(card);
+  if (GRUPO){
+    const previo = $$('.persona', $('#listaPersonas')).find(c => c !== card);
+    if (previo) ['telefono', 'residencia', 'emNombre', 'emTelefono'].forEach(f => {
+      const o = previo.querySelector('[data-f="' + f + '"]'), d = card.querySelector('[data-f="' + f + '"]');
+      if (o && d) d.value = o.value;
+    });
+  }
   aplicarIdioma(card);
   renumerar();
   return card;
@@ -4348,8 +4366,8 @@ function actualizarAcudiente(card){
 function renumerar(){
   const cards = $$('.persona', $('#listaPersonas'));
   cards.forEach((c, i) => {
-    c.querySelector('.titulo-persona').textContent = tipo === 'grupo' ? t('p.integrante', { n: i + 1 }) : t('p.titulo');
-    c.querySelector('[data-act="quitar"]').classList.toggle('hidden', tipo !== 'grupo' || cards.length <= 1);
+    c.querySelector('.titulo-persona').textContent = tipo === 'grupo' ? t('p.integrante', { n: i + 1 }) : (GRUPO && cards.length > 1 ? t('p.persona', { n: i + 1 }) : t('p.titulo'));
+    c.querySelector('[data-act="quitar"]').classList.toggle('hidden', !(tipo === 'grupo' || GRUPO) || cards.length <= 1);
   });
 }
 function setTipo(nuevo){
@@ -4362,6 +4380,13 @@ function setTipo(nuevo){
   if (nuevo === 'individual') cards.slice(1).forEach(quitarPersona);
   if ($$('.persona', $('#listaPersonas')).length === 0) agregarPersona();
   renumerar();
+  actualizarBotonAgregar();
+}
+// Con el enlace de un grupo también se pueden registrar acompañantes (familia, hijos, amigos)
+function actualizarBotonAgregar(){
+  const b = $('#btnAgregar');
+  b.classList.toggle('hidden', !(tipo === 'grupo' || GRUPO));
+  if (GRUPO && tipo !== 'grupo'){ b.dataset.i18n = 'btn.agregarOtra'; b.textContent = t('btn.agregarOtra'); }
 }
 
 function leerPersona(card){
@@ -4422,6 +4447,16 @@ function validar(){
       if (ac.firmaVacia) marcar(card.querySelector('canvas[data-f="acFirma"]'), pre + t('err.acFirma'), t('err.acFirma'));
     }
   });
+  if (GRUPO){
+    const vistos = new Map();
+    $$('.persona').forEach((card, i) => {
+      const campoDoc = card.querySelector('[data-f="docNumero"]');
+      const clave = String(campoDoc.value).replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+      if (!clave) return;
+      if (vistos.has(clave)) marcar(campoDoc, t('err.member', { n: i + 1 }) + t('g.docRepetido'), t('g.docRepetido'));
+      else vistos.set(clave, i);
+    });
+  }
   if (!$('#acepto').checked) marcar($('#acepto'), t('err.acepto'));
   if (!$('#consent').checked) marcar($('#consent'), t('err.consent'));
   return errs;
@@ -4449,7 +4484,7 @@ function pintarGrupo(){
   box.classList.remove('hidden');
   if (GRUPO_ERROR){ $('#grupoTitulo').textContent = t(GRUPO_ERROR); $('#grupoDetalle').textContent = ''; return; }
   $('#grupoTitulo').textContent = t('g.titulo', { n: GRUPO.nombre });
-  $('#grupoDetalle').textContent = t('g.detalle', { op: GRUPO.operador_nombre || '—', f: fmtFechaIso(GRUPO.fecha_ingreso), r: GRUPO.actividad || t('g.sinRuta') });
+  $('#grupoDetalle').textContent = t('g.detalle', { op: GRUPO.operador_nombre || '—', f: fmtFechaIso(GRUPO.fecha_ingreso), r: GRUPO.actividad || t('g.sinRuta') }) + ' ' + t('g.familia');
 }
 async function cargarGrupo(){
   const cod = new URLSearchParams(location.search).get('g');
@@ -4468,6 +4503,7 @@ async function cargarGrupo(){
     GRUPO = g; GRUPO_ERROR = ''; pintarGrupo();
     $('#segTipo').classList.add('hidden'); $('#cardIngreso').classList.add('hidden');
     setTipo('individual');
+    actualizarBotonAgregar(); renumerar();
     $('#fechaIngreso').value = g.fecha_ingreso;
     const sel = $('#actividadSel');
     if (g.actividad && [...sel.options].some(o => o.value === g.actividad)) sel.value = g.actividad;
@@ -4488,24 +4524,29 @@ async function enviar(){
   const btn = $('#btnGenerar'); btn.disabled = true; btn.textContent = t('msg.generando');
   try {
     const creado = new Date();
-    const core = {
-      folio: generarFolio(creado), creado: creado.toISOString(), tipo,
-      fechaIngreso: $('#fechaIngreso').value,
-      actividad: valorActividad(),
-      lider: tipo === 'grupo' ? { nombre: $('#liderNombre').value.trim(), telefono: $('#liderTelefono').value.trim() } : null,
-      personas: $$('.persona').map(c => { const p = leerPersona(c); delete p.firmaVacia; if (p.acudiente) delete p.acudiente.firmaVacia; return p; }),
-      idioma: lang
-    };
-    const fila = filaDesdeCore(core, null, 'recibido');
-    if (GRUPO) fila.grupo_id = GRUPO.id;   // el registro queda atado al grupo del operador turístico
-    await DB.insertar(fila);
-    ultimo = { core, fila };
+    const personas = $$('.persona').map(c => { const p = leerPersona(c); delete p.firmaVacia; if (p.acudiente) delete p.acudiente.firmaVacia; return p; });
+    const base = { creado: creado.toISOString(), tipo, fechaIngreso: $('#fechaIngreso').value, actividad: valorActividad(), idioma: lang };
+    if (GRUPO && personas.length > 1){
+      // Con el enlace de un grupo cada persona es un registro propio (su folio, su acta y su constancia), enviados juntos: o entran todos o ninguno
+      const cores = personas.map(p => ({ folio: generarFolio(creado), ...base, tipo: 'individual', lider: null, personas: [p] }));
+      const filas = cores.map(c => { const f = filaDesdeCore(c, null, 'recibido'); f.grupo_id = GRUPO.id; return f; });
+      await DB.insertarVarios(filas);
+      const core = { ...cores[0], personas: cores.map(c => c.personas[0]), folios: cores.map(c => c.folio) };
+      ultimo = { core, fila: filas[0] };
+    } else {
+      const core = { folio: generarFolio(creado), ...base, lider: tipo === 'grupo' ? { nombre: $('#liderNombre').value.trim(), telefono: $('#liderTelefono').value.trim() } : null, personas };
+      const fila = filaDesdeCore(core, null, 'recibido');
+      if (GRUPO) fila.grupo_id = GRUPO.id;   // el registro queda atado al grupo del operador turístico
+      await DB.insertar(fila);
+      ultimo = { core, fila };
+    }
     mostrarEnviado();
   } catch (e) {
     const m = String(e && e.message);
     mostrarMsg('#msg', 'err', /limite_envios/.test(m) ? t('sent.limite')
       : /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(m) ? t('sent.red')
       : /registros_grupo_doc_uk/.test(m) ? t('g.duplicado')
+      : (GRUPO && /grupo_lleno/.test(m) && $$('.persona').length > 1) ? t('g.faltaCupo')
       : (GRUPO && /grupo_lleno|grupo_cerrado|row-level security/.test(m)) ? t('g.rechazado')
       : t('sent.error', { e: e.message }));
     $('#btnRespaldo').classList.remove('hidden');
@@ -4521,11 +4562,11 @@ function mostrarEnviado(){
   $('#vistaVerificar').classList.add('hidden');
   $('#vistaEnviado').classList.remove('hidden');
   $('#titulo').textContent = t('sent.titulo');
-  $('#sFolio').textContent = core.folio;
+  $('#sFolio').textContent = core.folios ? t('sent.nRegistros', { n: core.folios.length }) : core.folio;
   $('#sFechas').textContent = `${t('c.registrado')}: ${fmtFechaHora(core.creado)} · ${t('c.fechaIngreso')}: ${fmtFechaIso(core.fechaIngreso)}`;
   $('#sTexto').textContent = t('sent.texto', { tel: fila.contacto || '—' });
-  $('#sPersonas').innerHTML = `<table class="tabla"><thead><tr><th>#</th><th>${esc(t('c.th.nombre'))}</th><th>${esc(t('c.th.doc'))}</th></tr></thead><tbody>${
-    core.personas.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.nombre)}</td><td>${esc(p.docTipo)} ${esc(p.docNumero)}</td></tr>`).join('')
+  $('#sPersonas').innerHTML = `<table class="tabla"><thead><tr><th>#</th><th>${esc(t('c.th.nombre'))}</th><th>${esc(t('c.th.doc'))}</th>${core.folios ? '<th>' + esc(t('v.folio')) + '</th>' : ''}</tr></thead><tbody>${
+    core.personas.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.nombre)}</td><td>${esc(p.docTipo)} ${esc(p.docNumero)}</td>${core.folios ? '<td>' + esc(core.folios[i]) + '</td>' : ''}</tr>`).join('')
   }</tbody></table>`;
   $('#avisoModo').classList.toggle('hidden', DB.modo() !== 'local');
   window.scrollTo(0, 0);
@@ -4539,13 +4580,13 @@ function descargarCopia(){
 
 async function descargarCopiaPDF(){
   const { core, fila } = ultimo;
-  try { descargar(await actaPDF(core, core.folio), `Acta-${core.folio}.pdf`); }
+  try { descargar(await actaPDF(core, core.folios || core.folio), `Acta-${core.folio}${core.folios ? '-y-otros' : ''}.pdf`); }
   catch (e) { mostrarMsg('#msgEnv', 'err', 'No se pudo generar el PDF: ' + e.message); }
 }
 
 async function descargarReciboPDF(){
   const { core, fila } = ultimo;
-  try { descargar(await reciboPDF(core, fila), `Recibo-${core.folio}.pdf`); }
+  try { descargar(await reciboPDF(core, fila), `Recibo-${core.folio}${core.folios ? '-y-otros' : ''}.pdf`); }
   catch (e) { mostrarMsg('#msgEnv', 'err', 'No se pudo generar el PDF: ' + e.message); }
 }
 
@@ -4586,6 +4627,11 @@ function mostrarVerificacion(parametro){
 
 /* Firma electrónica de la constancia: la base la recalcula con su clave al consultar */
 // Sin señal de internet: un aviso claro en lugar del mensaje técnico del navegador
+Object.assign(T.es, { 'btn.agregarOtra': '+ Agregar otra persona (familia o acompañantes)', 'p.persona': 'Persona {n}', 'g.familia': 'Si viene con su familia o con acompañantes, pulse «Agregar otra persona» para registrarlos juntos; cada uno firma su acta (los menores, con su acudiente).', 'g.faltaCupo': 'No hay lugar en el grupo para todas estas personas. Quite a alguien o hable con su operador turístico.', 'g.docRepetido': 'dos personas tienen el mismo documento.', 'sent.nRegistros': '{n} registros' });
+Object.assign(T.en, { 'btn.agregarOtra': '+ Add another person (family or companions)', 'p.persona': 'Person {n}', 'g.familia': 'If you come with family or companions, press “Add another person” to register them together; each person signs their own agreement (minors, with a guardian).', 'g.faltaCupo': 'There is not enough room in the group for all these people. Remove someone or talk to your tour operator.', 'g.docRepetido': 'two people have the same document number.', 'sent.nRegistros': '{n} registrations' });
+Object.assign(T.fr, { 'btn.agregarOtra': '+ Ajouter une autre personne (famille ou accompagnants)', 'p.persona': 'Personne {n}', 'g.familia': 'Si vous venez en famille ou avec des accompagnants, appuyez sur « Ajouter une autre personne » pour les inscrire ensemble ; chacun signe son acte (les mineurs, avec un représentant).', 'g.faltaCupo': 'Il n’y a pas assez de places dans le groupe pour toutes ces personnes. Retirez quelqu’un ou parlez à votre opérateur.', 'g.docRepetido': 'deux personnes ont le même numéro de document.', 'sent.nRegistros': '{n} inscriptions' });
+Object.assign(T.pt, { 'btn.agregarOtra': '+ Adicionar outra pessoa (família ou acompanhantes)', 'p.persona': 'Pessoa {n}', 'g.familia': 'Se vem com a família ou acompanhantes, prima «Adicionar outra pessoa» para os registar em conjunto; cada um assina o seu termo (os menores, com o responsável).', 'g.faltaCupo': 'Não há lugar no grupo para todas estas pessoas. Retire alguém ou fale com o seu operador turístico.', 'g.docRepetido': 'duas pessoas têm o mesmo documento.', 'sent.nRegistros': '{n} registos' });
+Object.assign(T.de, { 'btn.agregarOtra': '+ Weitere Person hinzufügen (Familie oder Begleiter)', 'p.persona': 'Person {n}', 'g.familia': 'Wenn Sie mit Familie oder Begleitern kommen, tippen Sie auf „Weitere Person hinzufügen“, um alle zusammen anzumelden; jeder unterschreibt seine eigene Erklärung (Minderjährige mit Erziehungsberechtigten).', 'g.faltaCupo': 'Die Gruppe hat nicht genug freie Plätze für alle diese Personen. Entfernen Sie jemanden oder sprechen Sie mit Ihrem Veranstalter.', 'g.docRepetido': 'zwei Personen haben dieselbe Dokumentnummer.', 'sent.nRegistros': '{n} Registrierungen' });
 Object.assign(T.es, { 'sent.red': 'No hay conexión con internet. Revise su señal e intente de nuevo; sus datos siguen en pantalla.' });
 Object.assign(T.en, { 'sent.red': 'There is no internet connection. Check your signal and try again; your data is still on screen.' });
 Object.assign(T.fr, { 'sent.red': 'Pas de connexion internet. Vérifiez votre signal et réessayez ; vos données restent à l’écran.' });
