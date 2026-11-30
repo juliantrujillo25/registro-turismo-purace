@@ -256,6 +256,21 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:21px;font-weight:600;margin:4px
 #tourCard .pie{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 #tourCard .pie .btn{min-width:120px}
 @media (prefers-reduced-motion:reduce){#tourHueco{transition:none}}
+/* Portal del operador turístico */
+.hoy-card.pt-grupo{margin-top:0}
+.pt-cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pt-cnt{text-align:right;flex:none}
+.pt-cnt b{font-family:var(--f-titulo);font-size:34px;font-weight:600;color:#004161;line-height:1}
+.pt-cnt small{display:block;font-size:14px;color:var(--muted)}
+.pt-aviso{font-size:15px;color:var(--muted);margin:10px 0 0}
+.pt-pago{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pt-pago input{flex:1 1 200px}
+.pt-pago label{flex:1 1 100%;font-size:14px;font-weight:600;color:var(--muted)}
+details.pt-mas{margin-top:12px;border-top:1px solid var(--linea);padding-top:8px}
+details.pt-mas summary{cursor:pointer;font-weight:600;color:var(--azul);min-height:40px;display:flex;align-items:center}
+.pt-mas .qr-fila{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pt-m{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--linea)}
+.pt-m .n{font-weight:600;color:#0f2a3d}.pt-m .f{font-size:14px;color:var(--muted)}
 .login{max-width:440px;margin:30px auto}
 .login input{width:100%;margin-bottom:12px}
 .login .btn{width:100%}
@@ -365,13 +380,14 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:21px;font-weight:600;margin:4px
 
   <!-- PORTAL DEL OPERADOR TURÍSTICO (solo ven esto los usuarios con ese rol) -->
   <div id="portalTuristico" class="oculto">
-    <section class="card">
-      <div class="acciones" style="justify-content:space-between;align-items:center">
-        <div><h2 style="margin:0">Portal del operador turístico</h2><p class="nota-p" id="ptInfo" style="margin:4px 0 0"></p></div>
-        <button class="btn sec" id="btnSalirPt" type="button">Cerrar sesión</button>
+    <section class="card" id="secPtResumen">
+      <div class="acciones" style="justify-content:space-between;align-items:flex-start">
+        <div><h2 id="ptSaludo" style="margin:0">Portal del operador turístico</h2><p class="nota-p" id="ptInfo" style="margin:2px 0 0"></p></div>
+        <div class="acciones"><button class="btn sec" id="btnAyudaPt" type="button">Ver el recorrido</button><button class="btn sec" id="btnSalirPt" type="button">Cerrar sesión</button></div>
       </div>
+      <div class="hoy-kpis" id="ptKpis"></div>
     </section>
-    <section class="card">
+    <section class="card" id="secPtCrear">
       <h2>Crear un grupo</h2>
       <p class="nota-p">Cree un grupo, comparta el enlace con su gente y, cuando todos se hayan registrado, envíelo al Cabildo. Cada persona se registra y firma su propia acta.</p>
       <div class="acciones">
@@ -386,11 +402,11 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:21px;font-weight:600;margin:4px
       </div>
       <div id="msgPt" class="msg" role="status"></div>
     </section>
-    <section class="card">
+    <section class="card" id="secPtGrupos">
       <h2>Mis grupos</h2>
       <div id="ptLista"></div>
     </section>
-    <section class="card">
+    <section class="card" id="secPtCuenta">
       <h2>Mi cuenta</h2>
       <div class="acciones">
         <input type="password" id="ptClave1" placeholder="Nueva clave (mínimo 10, con letras y números)" autocomplete="new-password" style="flex:1 1 260px">
@@ -4569,9 +4585,15 @@ const TOUR = [
   { sel: '#hoyLista .hoy-card, #hoyLista .hoy-vacio', t: 'Un botón por paso', x: 'En cada tarjeta, el botón grande es lo que sigue: revisar el pago y las condiciones, generar la constancia y enviarla por WhatsApp.' },
   { sel: '.navbar', t: 'Para moverse por el panel', x: 'Hoy, Registros, Calendario y Más (verificar una constancia, exportar y su cuenta). Si le cuesta leer, arriba está el botón Letra grande.' }
 ];
+const TOUR_PT = [
+  { sel: '#ptKpis', t: 'Su resumen', x: 'Aquí ve cuántos grupos tiene abiertos, cuántas personas se han registrado y cuántas constancias están listas.' },
+  { sel: '#secPtCrear', t: 'Cree un grupo', x: 'Escriba el nombre, la fecha, la ruta y cuántas personas son. Le damos un enlace para compartir por WhatsApp.' },
+  { sel: '#ptLista .hoy-card, #ptLista .hoy-vacio', t: 'Un botón por paso', x: 'Cada grupo tiene un botón grande con lo que sigue: compartir el enlace, enviarlo al Cabildo y descargar las constancias. Si le cuesta leer, arriba está Letra grande.' }
+];
+let TOUR_ACT = TOUR, tourClave = 'pc-tour-visto', tourRaiz = '#principal';
 let tourI = 0, tourActivo = false;
 const zoomPagina = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-function tourMarcarVisto(){ try { localStorage.setItem('pc-tour-visto', '1'); } catch (e) {} }
+function tourMarcarVisto(){ try { localStorage.setItem(tourClave, '1'); } catch (e) {} }
 function tourCerrar(){
   tourActivo = false; $('#tour').classList.add('oculto'); tourMarcarVisto();
   window.removeEventListener('resize', tourPosicionar);
@@ -4579,7 +4601,7 @@ function tourCerrar(){
 }
 function tourPosicionar(){
   if (!tourActivo) return;
-  const p = TOUR[tourI], el = document.querySelector(p.sel);
+  const p = TOUR_ACT[tourI], el = document.querySelector(p.sel);
   const z = zoomPagina(), hueco = $('#tourHueco'), card = $('#tourCard');
   if (!el){ hueco.style.cssText = 'top:-9999px;left:-9999px;width:0;height:0'; card.style.top = '16px'; card.style.left = '12px'; return; }
   const r = el.getBoundingClientRect(), m = 6;
@@ -4593,27 +4615,29 @@ function tourPosicionar(){
   card.style.left = Math.max(12, Math.min(left, vw - ancho - 12)) + 'px';
 }
 function tourPaso(){
-  const p = TOUR[tourI], el = document.querySelector(p.sel);
-  $('#tourPaso').textContent = 'Paso ' + (tourI + 1) + ' de ' + TOUR.length;
+  const p = TOUR_ACT[tourI], el = document.querySelector(p.sel);
+  $('#tourPaso').textContent = 'Paso ' + (tourI + 1) + ' de ' + TOUR_ACT.length;
   $('#tourTitulo').textContent = p.t; $('#tourTexto').textContent = p.x;
-  $('#tourSig').textContent = tourI === TOUR.length - 1 ? 'Entendido' : 'Siguiente';
-  $('#tourSaltar').classList.toggle('oculto', tourI === TOUR.length - 1);
+  $('#tourSig').textContent = tourI === TOUR_ACT.length - 1 ? 'Entendido' : 'Siguiente';
+  $('#tourSaltar').classList.toggle('oculto', tourI === TOUR_ACT.length - 1);
   if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' });
   tourPosicionar();
   [120, 400, 900].forEach(ms => setTimeout(tourPosicionar, ms));
   $('#tourSig').focus();
 }
-function iniciarTour(forzar){
-  if (!forzar){ try { if (localStorage.getItem('pc-tour-visto') === '1') return; } catch (e) {} }
-  if (tourActivo || $('#principal').classList.contains('oculto')) return;
+function iniciarTour(forzar, cual){
+  const pt = cual === 'pt';
+  TOUR_ACT = pt ? TOUR_PT : TOUR; tourClave = pt ? 'pc-tour-pt-visto' : 'pc-tour-visto'; tourRaiz = pt ? '#portalTuristico' : '#principal';
+  if (!forzar){ try { if (localStorage.getItem(tourClave) === '1') return; } catch (e) {} }
+  if (tourActivo || $(tourRaiz).classList.contains('oculto')) return;
   tourActivo = true; tourI = 0;
   $('#tour').classList.remove('oculto');
   window.addEventListener('resize', tourPosicionar);
   window.addEventListener('scroll', tourPosicionar, { passive: true });
   tourPaso();
 }
-$('#tourSig').onclick = () => { if (tourI >= TOUR.length - 1){ tourCerrar(); avisar('Listo. Puede volver a ver este recorrido en Más › Ver el recorrido de ayuda.', 'ok'); return; } tourI++; tourPaso(); };
-$('#tourSaltar').onclick = () => { tourCerrar(); avisar('Puede ver el recorrido cuando quiera en Más › Ver el recorrido de ayuda.', 'ok'); };
+$('#tourSig').onclick = () => { if (tourI >= TOUR_ACT.length - 1){ tourCerrar(); avisar('Listo. Puede volver a ver este recorrido ' + (tourClave === 'pc-tour-pt-visto' ? 'con el botón Ver el recorrido.' : 'en Más › Ver el recorrido de ayuda.'), 'ok'); return; } tourI++; tourPaso(); };
+$('#tourSaltar').onclick = () => { tourCerrar(); avisar('Puede ver el recorrido cuando quiera ' + (tourClave === 'pc-tour-pt-visto' ? 'con el botón Ver el recorrido.' : 'en Más › Ver el recorrido de ayuda.'), 'ok'); };
 document.addEventListener('keydown', ev => { if (tourActivo && ev.key === 'Escape'){ ev.preventDefault(); tourCerrar(); } });
 
 /* ---------- Iconos (dibujados aquí, sin depender de internet) ---------- */
@@ -5828,7 +5852,7 @@ async function reabrirGrupo(id){
 const RUTAS_PT = ['Mensajero del Sol - Andulbio', 'Lagunillas Corazón de Azufre', 'Pululó Ancestral', 'Cóndor', 'Termales de San Juan'];
 const PT_ESTADO = { recibido: 'Registrado', verificado: 'Verificado por el Cabildo', constancia: 'Verificado por el Cabildo', habilitado: 'Habilitado' };
 let misGrupos = [], ptTimer = null;
-const ptAbiertos = new Set(), ptMiembros = new Map();
+const ptAbiertos = new Set(), ptMiembros = new Map(), ptMasAbiertos = new Set();
 const urlGrupo = codigo => new URL('?g=' + encodeURIComponent(codigo), CONFIG.urlBase).href;
 function mostrarPortal(){
   $('#login').classList.add('oculto'); $('#principal').classList.add('oculto');
@@ -5838,6 +5862,7 @@ function mostrarPortal(){
   const hoy = hoyISO(); $('#ptFecha').min = hoy; $('#ptFecha').value = hoy;
   cargarPortal();
   if (!ptTimer) ptTimer = setInterval(cargarPortal, 25000);
+  setTimeout(() => iniciarTour(false, 'pt'), 1400);
 }
 async function cargarPortal(){
   try {
@@ -5849,14 +5874,14 @@ async function cargarPortal(){
 function miembrosHtml(id){
   const m = ptMiembros.get(id) || [];
   if (!m.length) return '<p class="nota-p" style="margin-top:10px">Todavía no se ha registrado nadie.</p>';
-  return `<table class="tabla" style="margin-top:10px"><thead><tr><th>#</th><th>Nombre</th><th>Estado</th><th>Registrado</th><th>Constancia</th></tr></thead><tbody>${
-    m.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.nombre)}</td><td>${esc(PT_ESTADO[x.estado] || x.estado)}</td><td>${fechaCorta(x.registrado_en)}</td><td>${x.tiene_constancia ? `<button class="btn sec" type="button" data-pt="const1" data-folio="${esc(x.folio)}">Descargar</button>` : '<span class="dato" style="text-transform:none">Aún no</span>'}</td></tr>`).join('')}</tbody></table>`;
+  return '<div style="margin-top:10px">' + m.map((x, i) => '<div class="pt-m"><div><div class="n">' + (i + 1) + '. ' + esc(x.nombre) + '</div><div class="f">' + esc(PT_ESTADO[x.estado] || x.estado) + ' · ' + esc(fechaCorta(x.registrado_en)) + '</div></div>' +
+    (x.tiene_constancia ? '<button class="btn sec" type="button" data-pt="const1" data-folio="' + esc(x.folio) + '">Descargar constancia</button>' : '<span class="f">Constancia: aún no</span>') + '</div>').join('') + '</div>';
 }
 // Constancias de los integrantes habilitados: el operador las recibe aquí, solo las de sus propios grupos
 async function descargarConstanciasPt(g, folio){
   const m = $('#msgPt');
   const filas = (await DB.rpc('constancias_grupo', { p_grupo: g.id, p_folio: folio || null })) || [];
-  if (!filas.length){ avisoMsg(m, 'err', 'Todavía no hay constancias emitidas en este grupo. El Cabildo las genera cuando verifica el pago.'); return; }
+  if (!filas.length){ avisar('Todavía no hay constancias emitidas en este grupo. El Cabildo las genera cuando verifica el pago.', 'err'); return; }
   const prep = async f => {
     const rec = { ...f.datos, codigo: f.codigo, firma: f.firma || null, firmada_en: f.firmada_en || null, guiaNombre: g.guias_nombres || '', guardia_nombre: f.guardia_nombre || g.guardia_nombre || '' };
     const png = await constanciaPNG(rec, f.datos.idioma);
@@ -5865,43 +5890,74 @@ async function descargarConstanciasPt(g, folio){
   if (folio){
     const a = await prep(filas[0]);
     descargar(a.png, a.nombre);
-    avisoMsg(m, 'ok', 'Se descargó la constancia. Reenvíela a la persona por WhatsApp o correo.');
+    avisar('Se descargó la constancia. Reenvíela a la persona por WhatsApp o correo.', 'ok');
     return;
   }
   const archivos = [];
   for (const [i, f] of filas.entries()){
-    avisoMsg(m, 'info', `Preparando constancias… ${i + 1} de ${filas.length}`);
+    if (i === 0 || (i + 1) % 10 === 0) avisar('Preparando constancias… ' + (i + 1) + ' de ' + filas.length, 'ok');
     const a = await prep(f);
     archivos.push({ nombre: a.nombre, datos: new Uint8Array(await a.png.arrayBuffer()) });
   }
   descargar(zipSinComprimir(archivos), `Constancias-${slugArchivo(g.nombre)}-${hoyISO()}.zip`);
-  avisoMsg(m, 'ok', `Se descargó el ZIP con <b>${filas.length}</b> constancia(s) del grupo <b>${esc(g.nombre)}</b>. Cada imagen lleva el nombre de la persona, para reenviársela.`);
+  avisar('Se descargó el ZIP con ' + filas.length + ' constancia(s) del grupo «' + g.nombre + '». Cada imagen lleva el nombre de la persona.', 'ok');
+}
+const ptUi = new Map();   // id del grupo → { ref, val }: lo que el operador va escribiendo del pago, para no perderlo al actualizar
+function pasosPt(s){
+  const nom = ['Registrando', 'Enviado al Cabildo', 'Constancias listas'];
+  return '<div class="hoy-pasos" aria-label="Paso ' + (s + 1) + ' de 3">' + nom.map((n, k) => {
+    const c = k < s || (s === 2 && k === 2) ? 'ok' : (k === s ? 'on' : '');
+    return '<span class="pt ' + c + '">' + (c === 'ok' ? ico('check', 12) : '') + '</span><span class="tx ' + (k === s ? 'on' : '') + '">' + n + '</span>' + (k < 2 ? '<span class="li ' + (k < s ? 'ok' : '') + '"></span>' : '');
+  }).join('') + '</div>';
 }
 function pintarPortal(){
   const cont = $('#ptLista');
-  if (!misGrupos.length){ cont.innerHTML = '<p class="nota-p">Todavía no tiene grupos. Cree el primero arriba.</p>'; return; }
+  const h = Number(new Intl.DateTimeFormat('es-CO', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Bogota' }).format(new Date()));
+  const primer = YO && YO.nombre ? String(YO.nombre).trim().split(/\s+/)[0] : '';
+  $('#ptSaludo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + (primer ? ', ' + primer : '');
+  const abiertos = misGrupos.filter(g => g.estado === 'abierto').length, personas = misGrupos.reduce((a, g) => a + (g.registradas || 0), 0), listas = misGrupos.reduce((a, g) => a + (g.constancias || 0), 0);
+  $('#ptKpis').innerHTML =
+    '<div class="kpi"><div class="t">Grupos abiertos</div><div class="v">' + abiertos + '</div><div class="s">recibiendo registros</div></div>' +
+    '<div class="kpi"><div class="t">Personas registradas</div><div class="v">' + personas + '</div><div class="s">en todos sus grupos</div></div>' +
+    '<div class="kpi ok"><div class="t">Constancias listas</div><div class="v">' + listas + '</div><div class="s">para descargar</div></div>';
+  if (!misGrupos.length){
+    cont.innerHTML = '<div class="hoy-vacio"><b>Cree su primer grupo</b><p>Escriba el nombre, la fecha y la ruta arriba. Le damos un enlace para compartir con su gente por WhatsApp.</p></div>';
+    return;
+  }
   cont.innerHTML = misGrupos.map(g => {
-    const abierto = g.estado === 'abierto', url = urlGrupo(g.codigo), lleno = g.registradas >= g.personas_esperadas;
-    return `<div class="pt-grupo" data-id="${esc(String(g.id))}">
-      <div class="acciones" style="justify-content:space-between;align-items:flex-start">
-        <div><b style="font-size:17px">${esc(g.nombre)}</b> <span class="estado ${abierto ? 'c' : 'g'}">${abierto ? 'Abierto: recibiendo registros' : 'Enviado al Cabildo'}</span>
-          <div class="dato" style="text-transform:none;margin-top:4px">Ingreso ${fechaIng(g.fecha_ingreso)} · ${esc(g.actividad || 'sin ruta indicada')}</div>
-          ${g.guias_nombres ? `<div class="dato" style="text-transform:none">Guía(s) asignado(s): ${esc(g.guias_nombres)}${g.guardia_nombre ? ' · Guardia: ' + esc(g.guardia_nombre) : ''}</div>` : ''}</div>
-        <div style="text-align:right"><div style="font-size:22px;font-weight:700">${g.registradas} de ${g.personas_esperadas}</div><div class="dato">registrados</div></div>
-      </div>
-      ${abierto ? `<div class="pt-enlace"><input type="text" readonly value="${esc(url)}" aria-label="Enlace del grupo"><button class="btn sec" type="button" data-pt="copiar">Copiar enlace</button><button class="btn wa" type="button" data-pt="wa">Compartir por WhatsApp</button></div>
-        <div style="display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap"><canvas class="pt-qr" data-url="${esc(url)}" width="400" height="400" style="width:120px;height:120px;border:1px solid var(--linea);border-radius:8px"></canvas>
-        <p class="nota-p" style="margin:0;flex:1 1 220px">Comparta el enlace con su grupo, o muestre este QR. Cada persona se registra y firma su propia acta.${lleno ? ' <b>El grupo ya está completo.</b>' : ''}</p></div>
-        <div class="acciones" style="margin-top:10px"><input type="text" data-ptref maxlength="120" placeholder="Referencia del pago (consignación o transferencia)" style="flex:1 1 280px"><input type="number" data-ptval min="0" placeholder="Valor total pagado" style="flex:0 1 180px"></div>
-        <p class="nota-p" style="margin:4px 0 0">Si ya pagó por todo el grupo, anótelo aquí antes de enviar: el Cabildo lo verá junto al grupo.</p>`
-        : `<p class="nota-p" style="margin-top:10px">Este grupo ya está en el Cabildo.${(g.pago_referencia || g.pago_valor != null) ? ` Pago informado: <b>${esc(g.pago_referencia || '—')}</b>${g.pago_valor != null ? ' · <b>' + esc(dinero(g.pago_valor)) + '</b>' : ''}.` : ''} Si falta alguien, pida al Cabildo que lo reabra.</p>`}
-      ${g.constancias > 0 ? `<div class="msg ok" role="status" style="margin-top:10px"><b>${g.constancias} de ${g.registradas}</b> constancias listas.${g.constancias < g.registradas ? ' Las demás las emite el Cabildo cuando verifica el pago.' : ''} <button class="btn" type="button" data-pt="zipconst" style="margin-left:8px">Descargar constancias (ZIP)</button></div>` : ''}
-      <div class="acciones" style="margin-top:10px">
-        <button class="btn sec" type="button" data-pt="miembros">${ptAbiertos.has(g.id) ? 'Ocultar integrantes' : 'Ver integrantes'}</button>
-        ${abierto ? `<button class="btn sec" type="button" data-pt="numero">Cambiar número de personas</button><button class="btn" type="button" data-pt="enviar" ${g.registradas < 1 ? 'disabled title="Todavía no se ha registrado nadie"' : ''}>Enviar al Cabildo</button>` : ''}
-      </div>
-      <div>${ptAbiertos.has(g.id) ? miembrosHtml(g.id) : ''}</div>
-    </div>`;
+    const abierto = g.estado === 'abierto', url = urlGrupo(g.codigo), faltan = Math.max(g.personas_esperadas - g.registradas, 0);
+    const listas = g.constancias || 0;
+    const paso = abierto ? 0 : (listas > 0 && listas >= g.registradas ? 2 : 1);
+    const pct = g.personas_esperadas > 0 ? Math.min(100, Math.round(g.registradas / g.personas_esperadas * 100)) : 0;
+    const ui = ptUi.get(g.id) || {};
+    let acc = '', aviso = '';
+    if (abierto){
+      const wa = '<button type="button" class="btn wa" data-pt="wa">' + ico('wa', 20) + ' Compartir el enlace por WhatsApp</button>';
+      const copiar = '<button type="button" class="btn sec" data-pt="copiar">Copiar enlace</button>';
+      if (g.registradas < 1){ acc = wa + copiar; aviso = 'Comparta el enlace con su gente. Cada persona se registra y firma su propia acta.'; }
+      else {
+        acc = '<button type="button" class="btn" data-pt="enviar">Enviar al Cabildo</button>' + wa.replace('class="btn wa"', 'class="btn wa" style="flex:0 1 auto"') + copiar;
+        aviso = faltan > 0 ? 'Faltan ' + faltan + ' persona(s) por registrarse. Puede enviar el grupo ahora o esperar a que se registren todas.' : 'El grupo ya está completo: puede enviarlo al Cabildo.';
+      }
+    } else if (listas > 0){
+      acc = '<button type="button" class="btn" data-pt="zipconst">Descargar constancias (ZIP)</button>';
+      aviso = listas + ' de ' + g.registradas + ' constancias listas.' + (listas < g.registradas ? ' Las demás las emite el Cabildo cuando verifica el pago.' : ' Cada imagen lleva el nombre de la persona, para reenviársela.');
+    } else {
+      aviso = 'El Cabildo está revisando su grupo. Cuando verifique el pago, aquí aparecerán las constancias.' + ((g.pago_referencia || g.pago_valor != null) ? ' Pago informado: ' + (g.pago_referencia || '—') + (g.pago_valor != null ? ' · ' + dinero(g.pago_valor) : '') + '.' : '') + ' Si falta alguien, pida al Cabildo que lo reabra.';
+    }
+    const pago = abierto && g.registradas > 0
+      ? '<div class="pt-pago"><label>Pago del grupo (opcional): el Cabildo lo verá junto al grupo</label><input type="text" data-ptref maxlength="120" placeholder="Referencia del pago (consignación o transferencia)" value="' + esc(ui.ref || '') + '" aria-label="Referencia del pago"><input type="number" data-ptval min="0" placeholder="Valor total pagado" value="' + esc(ui.val || '') + '" aria-label="Valor total pagado" style="flex:0 1 190px"></div>' : '';
+    const mas = '<details class="pt-mas"' + (ptMasAbiertos.has(g.id) ? ' open' : '') + ' data-mas="' + esc(String(g.id)) + '"><summary>Más opciones</summary>' +
+      (abierto ? '<div class="qr-fila"><canvas class="pt-qr" data-url="' + esc(url) + '" width="400" height="400" style="width:130px;height:130px;border:1px solid var(--linea);border-radius:8px"></canvas><p class="nota-p" style="margin:0;flex:1 1 200px">Muestre este código QR a su grupo: con la cámara del celular abren el formulario.</p></div>' : '') +
+      '<div class="acciones" style="margin-top:8px"><button type="button" class="btn sec" data-pt="miembros">' + (ptAbiertos.has(g.id) ? 'Ocultar integrantes' : 'Ver integrantes') + '</button>' +
+      (abierto ? '<button type="button" class="btn sec" data-pt="numero">Cambiar número de personas</button>' : '') + '</div></details>';
+    return '<div class="hoy-card pt-grupo" data-id="' + esc(String(g.id)) + '">' +
+      '<div class="pt-cab"><div><div class="nom">' + esc(g.nombre) + '</div><div class="sub">Ingreso ' + fechaIng(g.fecha_ingreso) + ' · ' + esc(g.actividad || 'sin ruta indicada') + (g.guias_nombres ? ' · Guía(s): ' + esc(g.guias_nombres) + (g.guardia_nombre ? ' · Guardia: ' + esc(g.guardia_nombre) : '') : '') + '</div></div>' +
+      '<div class="pt-cnt"><b>' + g.registradas + '</b> de ' + g.personas_esperadas + '<small>registrados</small></div></div>' +
+      '<div class="kpi" style="padding:0;border:0;background:none"><div class="barra-c"><i style="width:' + pct + '%"></i></div></div>' +
+      pasosPt(paso) + (aviso ? '<p class="pt-aviso">' + esc(aviso) + '</p>' : '') + pago +
+      (acc ? '<div class="acc">' + acc + '</div>' : '') + mas +
+      '<div>' + (ptAbiertos.has(g.id) ? miembrosHtml(g.id) : '') + '</div></div>';
   }).join('');
   $$('canvas.pt-qr', cont).forEach(c => pintarQR(c, c.dataset.url));
 }
@@ -5914,10 +5970,10 @@ async function crearGrupoPt(){
   const btn = $('#btnCrearGrupo'); btn.disabled = true;
   try {
     await DB.rpc('crear_grupo', { p_nombre: nombre, p_fecha: fecha, p_actividad: ruta, p_esperadas: esperadas });
-    avisoMsg(m, 'ok', `Se creó el grupo <b>${esc(nombre)}</b>. Abajo está su enlace para compartir.`);
+    avisar('Se creó el grupo «' + nombre + '». Abajo está su enlace para compartir.', 'ok');
     $('#ptNombre').value = ''; $('#ptEsperadas').value = ''; $('#ptRuta').value = ''; $('#ptRutaOtro').value = ''; $('#ptRutaOtro').classList.add('oculto');
     await cargarPortal();
-  } catch (e) { avisoMsg(m, 'err', esc(humano(e))); }
+  } catch (e) { avisar('No se pudo crear el grupo. ' + humano(e), 'err'); }
   finally { btn.disabled = false; }
 }
 async function accionPt(btn){
@@ -5927,8 +5983,8 @@ async function accionPt(btn){
     const url = urlGrupo(g.codigo), op = btn.dataset.pt;
     if (op === 'copiar'){
       try { await navigator.clipboard.writeText(url); }
-      catch (e) { const i = btn.closest('.pt-grupo').querySelector('.pt-enlace input'); i.select(); document.execCommand('copy'); }
-      avisoMsg(m, 'ok', 'Enlace copiado. Péguelo en el chat de su grupo.');
+      catch (e) { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      avisar('Enlace copiado. Péguelo en el chat de su grupo.', 'ok');
     } else if (op === 'wa'){
       const txt = `Registro del grupo «${g.nombre}» para el territorio ancestral de Puracé (ingreso ${fechaIng(g.fecha_ingreso)}). Abra este enlace, llene sus datos y firme su acta: ${url}`;
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
@@ -5944,16 +6000,17 @@ async function accionPt(btn){
       const v = await pedir(`¿Cuántas personas tiene el grupo «${g.nombre}»? (mínimo ${Math.max(g.registradas, 1)}, máximo 300)`, String(g.personas_esperadas));
       if (v === null) return;
       await DB.rpc('actualizar_grupo', { p_grupo: id, p_esperadas: Number(v) });
-      avisoMsg(m, 'ok', 'Se actualizó el número de personas.');
+      avisar('Se actualizó el número de personas.', 'ok');
       await cargarPortal();
     } else if (op === 'enviar'){
       if (!await confirmar(`¿Enviar el grupo «${g.nombre}» al Cabildo con ${g.registradas} persona(s) registrada(s)?\n\nDespués de enviarlo, el enlace deja de recibir registros.`)) return;
       const tarjeta = btn.closest('.pt-grupo'), ref = tarjeta.querySelector('[data-ptref]'), val = tarjeta.querySelector('[data-ptval]');
       await DB.rpc('enviar_grupo', { p_grupo: id, p_pago_referencia: ref ? ref.value.trim() : '', p_pago_valor: val && val.value !== '' ? Number(val.value) : null });
-      avisoMsg(m, 'ok', `El grupo <b>${esc(g.nombre)}</b> fue enviado al Cabildo. Aparecerá en su panel para revisión.`);
+      ptUi.delete(id);
+      avisar('El grupo «' + g.nombre + '» fue enviado al Cabildo. Aparecerá en su panel para revisión.', 'ok');
       await cargarPortal();
     }
-  } catch (e) { avisoMsg(m, 'err', esc(humano(e))); }
+  } catch (e) { avisar('No se pudo completar la acción. ' + humano(e), 'err'); }
 }
 async function cambiarRolOperador(sel){
   const id = sel.closest('tr').dataset.id, o = operadores.find(x => x.user_id === id), m = $('#msgOp');
@@ -6184,9 +6241,18 @@ function init(){
   $('#btnCambiarClave').onclick = () => cambiarMiClave();
   $('#btnPtClave').onclick = () => cambiarMiClave('ptClave1', 'ptClave2', 'msgPtClave');
   $('#btnSalirPt').onclick = async () => { await DB.salir(); location.reload(); };
+  $('#btnAyudaPt').onclick = () => iniciarTour(true, 'pt');
   $('#btnCrearGrupo').onclick = crearGrupoPt;
   $('#ptRuta').onchange = () => $('#ptRutaOtro').classList.toggle('oculto', $('#ptRuta').value !== '__otro');
   $('#ptLista').addEventListener('click', e => { const b = e.target.closest('button[data-pt]'); if (b) accionPt(b); });
+  // Lo que se escribe del pago y las opciones abiertas se recuerdan al actualizarse la lista
+  $('#ptLista').addEventListener('input', e => {
+    const t = e.target.closest('.pt-grupo'); if (!t || !(e.target.matches('[data-ptref]') || e.target.matches('[data-ptval]'))) return;
+    const id = Number(t.dataset.id), u = ptUi.get(id) || {};
+    if (e.target.matches('[data-ptref]')) u.ref = e.target.value; else u.val = e.target.value;
+    ptUi.set(id, u);
+  });
+  $('#ptLista').addEventListener('toggle', e => { const d = e.target.closest('details[data-mas]'); if (!d) return; const id = Number(d.dataset.mas); if (d.open) ptMasAbiertos.add(id); else ptMasAbiertos.delete(id); }, true);
   $('#tbOperadores').addEventListener('change', e => { const s = e.target.closest('select[data-oprol]'); if (s) cambiarRolOperador(s); });
   $('#btnCsvEliminaciones').onclick = exportarEliminaciones;
   $('#btnGenClave').onclick = () => { $('#opClave').value = generarClave(); };
