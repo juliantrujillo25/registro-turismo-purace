@@ -177,6 +177,53 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 .banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .banner.prueba{background:#fff4e5;border:1px solid #f5d3a1;color:#7a4a00}
 .banner.ok{background:#edf7e3;border:1px solid #c5e3a4;color:#2f5a12}
+/* Avisos y confirmaciones propios */
+#avisos{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;width:min(580px,calc(100vw - 20px));pointer-events:none}
+.toast{pointer-events:auto;background:#1f2d3a;color:#fff;border-radius:12px;padding:13px 14px;display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.35;box-shadow:0 8px 24px rgba(15,23,42,.3);border-left:6px solid var(--verde);animation:toastIn .22s ease-out}
+.toast.err{background:#7a1f16;border-left-color:#ffb4a8}
+.toast i{font-size:22px;flex:none;line-height:1}
+.toast span{flex:1;min-width:0;white-space:pre-line}
+.toast button{background:transparent;border:0;color:#fff;font-size:22px;line-height:1;padding:0 4px;min-width:32px;min-height:32px;opacity:.85}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+dialog.conf{border:0;border-radius:18px;padding:24px;width:min(470px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(15,23,42,.4);color:var(--texto)}
+dialog.conf::backdrop{background:rgba(15,23,42,.55)}
+dialog.conf h3{margin:0 0 8px;font-size:20px;line-height:1.25;color:#0f2a3d}
+dialog.conf p{margin:0 0 16px;font-size:16px;line-height:1.45;color:var(--muted);white-space:pre-line}
+dialog.conf input{width:100%;margin:0 0 16px;font-size:18px}
+dialog.conf .pie{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn.peligro-fill{background:var(--error);border-color:var(--error)}
+.btn.peligro-fill:hover{background:#9c2e22}
+/* Pantalla Hoy */
+.hoy-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 18px}
+.kpi{background:#f6f9fb;border:1px solid var(--linea);border-radius:14px;padding:14px}
+.kpi .t{font-size:14px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:28px;font-weight:800;color:#0f2a3d;line-height:1.15}
+.kpi .v small{font-size:15px;font-weight:600;color:var(--muted)}
+.kpi .s{font-size:14px;color:var(--muted)}
+.kpi .barra-c{height:8px;background:#e1e9f0;border-radius:6px;margin-top:8px}
+.kpi .barra-c i{display:block;height:8px;border-radius:6px;background:var(--cielo)}
+.kpi.alerta .v{color:#b45309}.kpi.ok .v{color:#2f6f12}
+@media (max-width:700px){.hoy-pasos{font-size:13px;gap:5px}.hoy-pasos .li{min-width:10px}.hoy-pasos .pt{width:20px;height:20px}.hoy-pasos .tx:not(.on){display:none}.hoy-card{padding:12px 12px}
+.hoy-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 14px}.kpi{padding:10px}.kpi .t{font-size:13px;line-height:1.2}.kpi .v{font-size:24px}.kpi .v small{display:block;font-size:13px}.kpi .s{display:none}}
+h3.hoy-tit{font-size:18px;margin:4px 0 10px;color:#0f2a3d}
+.hoy-card{background:#fff;border:1.5px solid var(--linea);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.hoy-card .nom{font-weight:800;font-size:17px;color:#0f2a3d}
+.hoy-card .sub{font-size:14px;color:var(--muted);margin-top:2px}
+.hoy-card .acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.hoy-card .acc .btn{flex:1 1 200px}
+.hoy-card .acc .btn.sec{flex:0 1 auto}
+.hoy-card select{min-height:44px;flex:1 1 180px}
+.hoy-pasos{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
+.hoy-pasos .pt{width:20px;height:20px;border-radius:50%;border:2px solid #b8c6d2;background:#fff;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.hoy-pasos .pt.on{background:var(--azul);border-color:var(--azul)}
+.hoy-pasos .pt.ok{background:var(--verde);border-color:var(--verde)}
+.hoy-pasos .tx.on{color:var(--texto);font-weight:700}
+.hoy-pasos .li{height:2px;background:#cdd8e2;flex:1;min-width:12px}
+.hoy-pasos .li.ok{background:var(--verde)}
+.hoy-card.listo{background:#f1f9e9;border-color:#c5e3a4}
+.hoy-vacio{text-align:center;padding:26px 10px;color:var(--muted)}
+.hoy-vacio b{display:block;color:#0f2a3d;font-size:19px;margin:6px 0 2px}
 .login{max-width:440px;margin:30px auto}
 .login input{width:100%;margin-bottom:12px}
 .login .btn{width:100%}
@@ -304,7 +351,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
     </div>
 
     <nav class="navbar" aria-label="Secciones del panel">
-      <button type="button" data-nav="porverificar">Por verificar <span class="insignia" id="navInsignia"></span></button>
+      <button type="button" data-nav="hoy">Hoy <span class="insignia" id="navInsignia"></span></button>
       <button type="button" data-nav="registros">Registros</button>
       <button type="button" data-nav="calendario">Calendario</button>
       <div class="menu-mas" id="menuMas">
@@ -318,9 +365,18 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       </div>
     </nav>
 
+    <!-- HOY: lo que necesita atención -->
+    <section class="card" id="secHoy">
+      <h2 id="hoySaludo" style="margin:0"></h2>
+      <p class="nota-p" id="hoyFecha" style="margin:2px 0 0"></p>
+      <div class="hoy-kpis" id="hoyKpis"></div>
+      <h3 class="hoy-tit">Necesita su atención</h3>
+      <div id="hoyLista"></div>
+    </section>
+
     <!-- RESUMEN -->
     <section class="card" id="secResumen">
-      <h2>Resumen</h2>
+      <h2>Resumen general</h2>
       <div class="stats">
         <div class="stat tocable" role="button" tabindex="0" data-ir-filtro="recibido" aria-label="Ver los registros por verificar"><div class="n" id="stRecibidos">0</div><div class="l">Por verificar</div><div class="ver">Tocar para ver ›</div></div>
         <div class="stat tocable" role="button" tabindex="0" data-ir-filtro="verificado" aria-label="Ver los registros verificados"><div class="n" id="stConstancia">0</div><div class="l">Verificados (falta constancia)</div><div class="ver">Tocar para ver ›</div></div>
@@ -463,6 +519,13 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 </main>
 
 <!-- Detalle de un registro -->
+<div id="avisos" aria-live="polite" aria-atomic="false"></div>
+<dialog id="dlgConf" class="conf" aria-labelledby="confTitulo">
+  <h3 id="confTitulo"></h3>
+  <p id="confTexto"></p>
+  <input id="confCampo" class="oculto" type="text">
+  <div class="pie"><button class="btn sec" type="button" id="confNo">Cancelar</button><button class="btn" type="button" id="confSi">Sí, continuar</button></div>
+</dialog>
 <dialog id="dlg">
   <div class="dlg-head"><b id="dlgTitulo">Registro</b><button class="btn sec" type="button" id="dlgCerrar">Cerrar</button></div>
   <div class="dlg-body" id="dlgCuerpo"></div>
@@ -4414,6 +4477,184 @@ const gruposAbiertos = new Set();      // grupos desplegados en la lista
 let guias = [], ajustes = { cupo_diario: 30 }, cupoFechas = [], calSel = null;
 let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
+/* ---------- Iconos (dibujados aquí, sin depender de internet) ---------- */
+const ICO = {
+  check: '<path d="M5 12l5 5L20 7"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5.5 5.5 0 0 1 11 0v1"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.3A4.8 4.8 0 0 1 21 19v1"/>',
+  wa: '<path d="M3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 8 19.4l-4.5 1.1z"/><path d="M9 8.5c0 3.4 2.6 6.2 6 6.5l1.2-1.6-2.2-1.2-1 .9a4.2 4.2 0 0 1-2-2l.9-1-1.2-2.2L9 8.5z"/>'
+};
+const ico = (n, t = 20) => '<svg width="' + t + '" height="' + t + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-' + Math.round(t / 6) + 'px;flex:none">' + (ICO[n] || '') + '</svg>';
+/* ---------- Avisos y confirmaciones propios (reemplazan las ventanas grises del navegador) ---------- */
+function avisar(texto, tipo){
+  texto = String(texto == null ? '' : texto);
+  if (!tipo) tipo = /^(No se pudo|No hay|Primero|Escriba|El registro no|Elija|Revise|Hay demasiados|Su sesión|Su usuario)/.test(texto) ? 'err' : 'ok';
+  const cont = $('#avisos');
+  while (cont.children.length >= 3) cont.removeChild(cont.firstChild);
+  const el = document.createElement('div'), ic = document.createElement('i'), sp = document.createElement('span'), x = document.createElement('button');
+  el.className = 'toast ' + tipo; el.setAttribute('role', tipo === 'err' ? 'alert' : 'status');
+  ic.innerHTML = ico(tipo === 'err' ? 'alert' : 'ok', 22);
+  sp.textContent = texto;
+  x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar aviso');
+  const quitar = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+  x.onclick = quitar;
+  el.append(ic, sp, x); cont.appendChild(el);
+  setTimeout(quitar, tipo === 'err' ? 12000 : 7000);
+}
+function dialogo({ titulo, texto = '', si = 'Sí, continuar', no = 'Cancelar', peligro = false, campo = null }){
+  return new Promise(res => {
+    const d = $('#dlgConf'), inp = $('#confCampo'), bSi = $('#confSi'), bNo = $('#confNo');
+    $('#confTitulo').textContent = titulo;
+    $('#confTexto').textContent = texto; $('#confTexto').classList.toggle('oculto', !texto);
+    inp.classList.toggle('oculto', !campo);
+    if (campo){ inp.type = campo.tipo || 'text'; inp.value = campo.valor == null ? '' : campo.valor; inp.setAttribute('aria-label', titulo); }
+    bSi.textContent = si; bSi.className = 'btn' + (peligro ? ' peligro-fill' : '');
+    bNo.textContent = no;
+    let hecho = false;
+    const fin = v => { if (hecho) return; hecho = true; d.close(); res(v); };
+    bSi.onclick = () => fin(campo ? inp.value : true);
+    bNo.onclick = () => fin(campo ? null : false);
+    d.oncancel = ev => { ev.preventDefault(); fin(campo ? null : false); };
+    inp.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); bSi.click(); } };
+    d.showModal();
+    (campo ? inp : (peligro ? bNo : bSi)).focus();
+  });
+}
+// Convierte el texto de una pregunta (primera frase = título, el resto = explicación) en un diálogo
+function partirPregunta(texto){
+  texto = String(texto);
+  const bloques = texto.split('\n\n'), primero = bloques.shift();
+  let titulo = primero, resto = bloques.join('\n\n');
+  if (!resto){
+    const m = /^(¿[^?]*\?)\s+([\s\S]+)$/.exec(primero);
+    if (m){ titulo = m[1]; resto = m[2]; }
+  }
+  return { titulo, texto: resto };
+}
+function confirmar(texto){
+  const { titulo, texto: cuerpo } = partirPregunta(texto);
+  let si = 'Sí, continuar', peligro = false;
+  if (/ELIMINAR/.test(titulo)){ si = 'Sí, eliminar'; peligro = true; }
+  else if (/^¿(Emitir|Generar)/.test(titulo)) si = 'Generar';
+  else if (/^¿Enviar/.test(titulo)) si = 'Enviar';
+  else if (/^¿Reabrir/.test(titulo)) si = 'Reabrir';
+  else if (/^¿Desactivar/.test(titulo)){ si = 'Desactivar'; peligro = true; }
+  return dialogo({ titulo, texto: cuerpo, si, peligro });
+}
+function pedir(texto, valor){
+  const { titulo, texto: cuerpo } = partirPregunta(texto);
+  return dialogo({ titulo, texto: cuerpo, si: 'Guardar', campo: { tipo: 'number', valor } });
+}
+
+/* ---------- Pantalla Hoy: lo que necesita atención, con un botón por paso ---------- */
+const hoyRecien = new Map();   // folio → true: constancias emitidas en esta sesión (se muestran con «Enviar»)
+const hoyUi = new Map();       // folio → guía elegida en la tarjeta
+let hoyVerTodos = false;
+const diaTxt = iso => {
+  const hoy = hoyISO(), man = new Date(hoy + 'T12:00:00'); man.setDate(man.getDate() + 1);
+  if (iso === hoy) return 'Hoy';
+  if (iso === man.toISOString().slice(0, 10)) return 'Mañana';
+  return fechaIng(iso);
+};
+function pasosHoy(s){
+  const nom = ['Registrado', 'Revisado', 'Habilitado'];
+  return '<div class="hoy-pasos" aria-label="Paso ' + (s + 1) + ' de 3">' + nom.map((n, k) => {
+    const c = k < s || s === 2 ? 'ok' : (k === s ? 'on' : '');
+    return '<span class="pt ' + c + '">' + (c === 'ok' ? ico('check', 12) : '') + '</span><span class="tx ' + (k === s ? 'on' : '') + '">' + n + '</span>' + (k < 2 ? '<span class="li ' + (k < s ? 'ok' : '') + '"></span>' : '');
+  }).join('') + '</div>';
+}
+function pintarHoy(){
+  if (!$('#hoyLista')) return;
+  const hoy = hoyISO();
+  const h = Number(new Intl.DateTimeFormat('es-CO', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Bogota' }).format(new Date()));
+  const primer = YO && YO.nombre ? String(YO.nombre).trim().split(/\s+/)[0] : '';
+  $('#hoySaludo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + (primer ? ', ' + primer : '');
+  const f = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' });
+  $('#hoyFecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+
+  const porRevisar = registros.filter(r => r.estado === 'recibido' || r.estado === 'constancia').length;
+  const usado = personasDelDia(hoy), cupo = cupoDelDia(hoy), pct = cupo > 0 ? Math.min(100, Math.round(usado / cupo * 100)) : 0;
+  const hab = registros.filter(r => r.fecha_ingreso === hoy && r.estado === 'habilitado').reduce((a, r) => a + (r.personas_n || 0), 0);
+  $('#hoyKpis').innerHTML =
+    '<div class="kpi"><div class="t">Ingresan hoy</div><div class="v">' + usado + ' <small>de ' + cupo + '</small></div><div class="barra-c"><i style="width:' + pct + '%;' + (usado >= cupo ? 'background:#d9534f' : usado >= cupo * 0.8 ? 'background:#f0a030' : '') + '"></i></div></div>' +
+    '<div class="kpi' + (porRevisar ? ' alerta' : '') + '"><div class="t">Por revisar</div><div class="v">' + porRevisar + '</div><div class="s">esperan su visto bueno</div></div>' +
+    '<div class="kpi ok"><div class="t">Habilitados para hoy</div><div class="v">' + hab + '</div><div class="s">personas con constancia lista</div></div>';
+
+  const idsG = new Set(grupos.map(g => g.id));
+  const suelto = r => r.grupo_id == null || !idsG.has(r.grupo_id);
+  const tarjetas = [];
+  registros.filter(r => suelto(r) && r.estado !== 'habilitado').forEach(r => {
+    const s = r.estado === 'verificado' ? 1 : 0, act = (r.datos && r.datos.actividad) || '';
+    const guiasAct = guias.filter(g => g.activo !== false);
+    const sel = hoyUi.get(r.folio) || '';
+    const acciones = s === 0
+      ? '<button type="button" class="btn" data-h="rev" data-folio="' + esc(r.folio) + '">Revisar pago y condiciones</button><button type="button" class="btn sec" data-h="det" data-folio="' + esc(r.folio) + '">Ver detalle</button>'
+      : '<select data-hguia="' + esc(r.folio) + '" aria-label="Guía (opcional)"><option value="">Guía: sin asignar</option>' + guiasAct.map(g => '<option value="' + esc(String(g.id)) + '"' + (String(g.id) === String(sel || r.guia_id || '') ? ' selected' : '') + '>' + esc(g.nombre) + '</option>').join('') + '</select><button type="button" class="btn" data-h="gen" data-folio="' + esc(r.folio) + '">Generar constancia</button><button type="button" class="btn sec" data-h="det" data-folio="' + esc(r.folio) + '">Ver detalle</button>';
+    tarjetas.push({ fecha: r.fecha_ingreso || '', creado: r.creado || '', html:
+      '<div class="hoy-card"><div class="nom">' + esc(r.titular) + '</div><div class="sub">' + (r.personas_n || 1) + (r.personas_n === 1 ? ' persona' : ' personas') + (act ? ' · ' + esc(act) : '') + ' · ' + esc(diaTxt(r.fecha_ingreso)) + '</div>' + pasosHoy(s) + '<div class="acc">' + acciones + '</div></div>' });
+  });
+  grupos.filter(g => g.estado === 'enviado').forEach(g => {
+    const m = registros.filter(r => r.grupo_id === g.id), listos = m.filter(r => r.estado === 'habilitado').length;
+    if (!m.length || listos === m.length) return;
+    tarjetas.push({ fecha: g.fecha_ingreso || '', creado: g.creado || '', html:
+      '<div class="hoy-card"><div class="nom">' + ico('users', 20) + ' ' + esc(g.nombre) + '</div><div class="sub">' + m.length + ' personas · ' + esc(g.actividad || 'sin ruta indicada') + ' · ' + esc(diaTxt(g.fecha_ingreso)) + ' · Operador: ' + esc(g.operador_nombre || g.operador_email || '—') + '</div>' +
+      '<div class="hoy-pasos"><span class="tx on">' + listos + ' de ' + m.length + ' habilitados</span><span class="li ' + (listos === m.length ? 'ok' : '') + '"></span></div>' +
+      '<div class="acc"><button type="button" class="btn" data-h="grupo" data-gid="' + esc(String(g.id)) + '">Revisar el grupo</button></div></div>' });
+  });
+  tarjetas.sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.creado).localeCompare(String(b.creado)));
+  const recientes = registros.filter(r => suelto(r) && r.estado === 'habilitado' && hoyRecien.has(r.folio)).map(r =>
+    '<div class="hoy-card listo"><div class="nom">' + ico('ok', 20) + ' ' + esc(r.titular) + ' · constancia lista</div><div class="sub">Código ' + esc(r.codigo || '') + '. Entréguesela a la persona.</div>' +
+    '<div class="acc"><button type="button" class="btn wa" data-h="wa" data-folio="' + esc(r.folio) + '">' + ico('wa', 20) + ' Enviar por WhatsApp</button><button type="button" class="btn sec" data-h="img" data-folio="' + esc(r.folio) + '">Descargar</button><button type="button" class="btn sec" data-h="ok" data-folio="' + esc(r.folio) + '">Listo</button></div></div>');
+
+  const LIM = 8, ver = hoyVerTodos ? tarjetas : tarjetas.slice(0, LIM);
+  let html = recientes.join('') + ver.map(t => t.html).join('');
+  if (tarjetas.length > LIM) html += '<button type="button" class="btn sec" style="width:100%" data-h="mas">' + (hoyVerTodos ? 'Ver menos' : 'Ver los ' + tarjetas.length + ' pendientes') + '</button>';
+  if (!html) html = '<div class="hoy-vacio"><span style="color:#2f6f12">' + ico('ok', 44) + '</span><b>Todo al día</b>' + (registros.length ? 'No hay registros esperando su revisión.' : 'Cuando un visitante envíe su formulario, aparecerá aquí.') + '</div>';
+  $('#hoyLista').innerHTML = html;
+}
+function mostrarRegistros(f){
+  filtro = f;
+  $$('.filtros button').forEach(x => x.setAttribute('aria-pressed', x.dataset.filtro === f));
+  pintarLista();
+}
+async function accionHoy(b){
+  const h = b.dataset.h, folio = b.dataset.folio, r = folio ? registros.find(x => x.folio === folio) : null;
+  try {
+    if (h === 'mas'){ hoyVerTodos = !hoyVerTodos; pintarHoy(); return; }
+    if (h === 'ok'){ hoyRecien.delete(folio); pintarHoy(); return; }
+    if (h === 'det'){ abrirDetalle(folio); return; }
+    if (h === 'grupo'){
+      const id = Number(b.dataset.gid); gruposAbiertos.add(id); mostrarRegistros('todos');
+      const fila = document.querySelector('tr[data-grupo="' + id + '"]'); if (fila) fila.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (!r) return;
+    if (h === 'rev'){
+      if (!await dialogo({ titulo: '¿Ya revisó a ' + r.titular + '?', texto: 'Confirme que el pago llegó y que la persona cumple las condiciones para ingresar.', si: 'Sí, está en orden' })) return;
+      await DB.actualizar(r.folio, { pago_verificado: true, condiciones_verificadas: true, estado: r.codigo ? 'habilitado' : 'verificado' });
+      await cargar();
+      avisar(r.titular + ' quedó verificado. Ahora puede generar su constancia.', 'ok');
+    } else if (h === 'gen'){
+      if (!await confirmar('¿Emitir la constancia del folio ' + r.folio + '? Se generará su código de verificación, el registro quedará habilitado y los datos quedarán bloqueados.')) return;
+      b.disabled = true;
+      const datos = await DB.leerDatos(r.folio), codigo = await codigoDe(datos);
+      const cambios = { codigo, constancia_at: new Date().toISOString(), estado: 'habilitado' };
+      const g = hoyUi.get(r.folio); if (g) cambios.guia_id = Number(g);
+      await DB.actualizar(r.folio, cambios);
+      hoyRecien.set(r.folio, true);
+      await cargar();
+      avisar('Constancia lista para ' + r.titular + '. Envíesela por WhatsApp.', 'ok');
+    } else if (h === 'wa' || h === 'img'){
+      const datos = await DB.leerDatos(r.folio);
+      detalle = { fila: r, datos };
+      if (h === 'wa') await enviarVisitante(); else await descargarImagen();
+    }
+  } catch (e) {
+    avisar('No se pudo completar la acción. ' + humano(e), 'err');
+    pintarHoy();
+  }
+}
 // Traduce los mensajes técnicos (casi siempre en inglés) a frases que se entienden
 function humano(e){
   const m = String((e && e.message) || e || '').trim();
@@ -4453,7 +4694,7 @@ async function cargar(){
     ajustes = await DB.leerAjustes();
     cupoFechas = await DB.cupoFechas();
     if (document.activeElement !== $('#cupoGeneral')) $('#cupoGeneral').value = ajustes.cupo_diario;
-    pintarResumen(); pintarLista(); pintarCalendario(); pintarGraficos();
+    pintarResumen(); pintarHoy(); pintarLista(); pintarCalendario(); pintarGraficos();
     $('#actualizado').textContent = 'Actualizado ' + horaActual();
   } catch (e) {
     aviso($('#msgImp'), 'err', 'No se pudo leer los registros: ' + esc(humano(e)));
@@ -4532,8 +4773,8 @@ async function abrirDetalle(folio){
   const fila = registros.find(r => r.folio === folio);
   if (!fila) return;
   let datos;
-  try { datos = await DB.leerDatos(folio); } catch (e) { alert('No se pudo leer el registro: ' + humano(e)); return; }
-  if (!datos){ alert('El registro no tiene datos.'); return; }
+  try { datos = await DB.leerDatos(folio); } catch (e) { avisar('No se pudo leer el registro: ' + humano(e)); return; }
+  if (!datos){ avisar('El registro no tiene datos.'); return; }
   detalle = { fila, datos };
   pintarDetalle();
   $('#dlg').showModal();
@@ -4656,14 +4897,14 @@ async function guardarGuia(){
     Object.assign(fila, cambios);
     await cargar();
     pintarDetalle();
-  } catch (e) { alert('No se pudo guardar el guía: ' + humano(e)); }
+  } catch (e) { avisar('No se pudo guardar el guía: ' + humano(e)); }
 }
 
 async function emitirConstancia(){
   const { fila, datos } = detalle;
   // La constancia solo se emite después de verificar y guardar el pago y las condiciones
-  if (!(fila.pago_verificado && fila.condiciones_verificadas)){ alert('Primero verifique y guarde el pago y las condiciones (paso 1).'); return; }
-  if (!confirm(`¿Emitir la constancia del folio ${fila.folio}? Se generará su código de verificación, el registro quedará habilitado y los datos quedarán bloqueados.`)) return;
+  if (!(fila.pago_verificado && fila.condiciones_verificadas)){ avisar('Primero verifique y guarde el pago y las condiciones (paso 1).'); return; }
+  if (!await confirmar(`¿Emitir la constancia del folio ${fila.folio}? Se generará su código de verificación, el registro quedará habilitado y los datos quedarán bloqueados.`)) return;
   try {
     await guardarGuiaSilencioso();   // no perder el guía ni el guardia escritos
     const codigo = await codigoDe(datos);
@@ -4675,7 +4916,7 @@ async function emitirConstancia(){
     const emitida = registros.find(r => r.folio === fila.folio);
     if (emitida) Object.assign(fila, { firma: emitida.firma || null, firmada_en: emitida.firmada_en || null });
     pintarDetalle();
-  } catch (e) { alert('No se pudo emitir la constancia: ' + humano(e)); }
+  } catch (e) { avisar('No se pudo emitir la constancia: ' + humano(e)); }
 }
 
 async function guardarVerificacion(){
@@ -4689,7 +4930,7 @@ async function guardarVerificacion(){
     Object.assign(fila, { pago_verificado: pago, condiciones_verificadas: cond, notas, estado });
     await cargar();
     pintarDetalle();
-  } catch (e) { alert('No se pudo guardar: ' + humano(e)); }
+  } catch (e) { avisar('No se pudo guardar: ' + humano(e)); }
 }
 
 // Datos para la constancia: el código sigue calculado solo con los datos del registro;
@@ -4723,9 +4964,9 @@ async function enviarVisitante(){
   }
   descargar(png, `Constancia-${fila.folio}.png`);
   const num = numeroWhatsapp(fila.contacto);
-  if (!num){ alert('El registro no tiene un número de contacto válido. La imagen quedó descargada.'); return; }
+  if (!num){ avisar('El registro no tiene un número de contacto válido. La imagen quedó descargada.'); return; }
   window.open(`https://wa.me/${num}?text=${encodeURIComponent(texto)}`, '_blank');
-  alert('Se descargó la constancia. En WhatsApp, use el clip 📎 para adjuntar la imagen descargada y envíela.');
+  avisar('Se descargó la constancia. En WhatsApp, use el clip 📎 para adjuntar la imagen descargada y envíela.');
 }
 function descargarJson(){
   const { fila, datos } = detalle;
@@ -4782,21 +5023,21 @@ function pintarDia(){
 }
 async function guardarCupoGeneral(){
   const v = $('#cupoGeneral').value.trim(), n = Number(v);
-  if (v === '' || !Number.isInteger(n) || n < 0){ alert('Escriba un número entero de 0 o más.'); return; }
+  if (v === '' || !Number.isInteger(n) || n < 0){ avisar('Escriba un número entero de 0 o más.'); return; }
   try { await DB.guardarAjuste('cupo_diario', n); ajustes.cupo_diario = n; pintarCalendario(); }
-  catch (e) { alert('No se pudo guardar el cupo: ' + humano(e)); }
+  catch (e) { avisar('No se pudo guardar el cupo: ' + humano(e)); }
 }
 async function fijarCupoDia(){
-  if (!calSel){ alert('Primero toque un día del calendario.'); return; }
+  if (!calSel){ avisar('Primero toque un día del calendario.'); return; }
   const v = $('#cupoDia').value.trim(), n = Number(v);
-  if (v === '' || !Number.isInteger(n) || n < 0){ alert('Escriba un número entero de 0 o más.'); return; }
+  if (v === '' || !Number.isInteger(n) || n < 0){ avisar('Escriba un número entero de 0 o más.'); return; }
   try { await DB.guardarCupoFecha(calSel, n); cupoFechas = await DB.cupoFechas(); pintarCalendario(); }
-  catch (e) { alert('No se pudo fijar el cupo del día: ' + humano(e)); }
+  catch (e) { avisar('No se pudo fijar el cupo del día: ' + humano(e)); }
 }
 async function quitarCupoDia(){
   if (!calSel) return;
   try { await DB.borrarCupoFecha(calSel); cupoFechas = await DB.cupoFechas(); $('#cupoDia').value = ''; pintarCalendario(); }
-  catch (e) { alert('No se pudo quitar el cupo del día: ' + humano(e)); }
+  catch (e) { avisar('No se pudo quitar el cupo del día: ' + humano(e)); }
 }
 
 /* ---------- Gráficos del tablero ---------- */
@@ -4878,13 +5119,13 @@ async function verActa(folio){
   const ventana = window.open('', '_blank');
   try {
     const datos = await DB.leerDatos(folio);
-    if (!datos){ if (ventana) ventana.close(); alert('El registro no tiene datos.'); return; }
+    if (!datos){ if (ventana) ventana.close(); avisar('El registro no tiene datos.'); return; }
     const pdf = await actaPDF(datos, folio);
     const url = URL.createObjectURL(pdf);
     if (ventana) ventana.location.href = url; else window.open(url, '_blank');
   } catch (e) {
     if (ventana) ventana.close();
-    alert('No se pudo generar el acta: ' + humano(e));
+    avisar('No se pudo generar el acta: ' + humano(e));
   }
 }
 
@@ -5294,7 +5535,7 @@ async function emitirGrupo(g, miembros){
   const listos = pendientes.filter(m => m.pago_verificado && m.condiciones_verificadas);
   if (!listos.length){ fijarMsgGrupo(g.id, 'err', 'No hay integrantes listos: primero marque y aplique “Pago verificado” y “Condiciones verificadas” a todo el grupo.'); return; }
   const faltan = pendientes.length - listos.length;
-  if (!confirm(`¿Generar ${listos.length} constancia(s) del grupo «${g.nombre}»?${faltan ? `\n\n${faltan} integrante(s) todavía no están verificados y no se incluyen.` : ''}\n\nCada una recibe su código de verificación y su firma electrónica, queda Habilitada y sus datos se bloquean.`)) return;
+  if (!await confirmar(`¿Generar ${listos.length} constancia(s) del grupo «${g.nombre}»?${faltan ? `\n\n${faltan} integrante(s) todavía no están verificados y no se incluyen.` : ''}\n\nCada una recibe su código de verificación y su firma electrónica, queda Habilitada y sus datos se bloquean.`)) return;
   let ok = 0; const errores = [];
   for (const [i, m] of listos.entries()){
     fijarMsgGrupo(g.id, 'info', `Generando constancias… ${i + 1} de ${listos.length}`, false);
@@ -5431,7 +5672,7 @@ async function accionGrupo(btn){
 // El Cabildo puede reabrir un grupo que el operador ya envió (por ejemplo, si faltó alguien)
 async function reabrirGrupo(id){
   const g = grupos.find(x => x.id === id); if (!g) return;
-  if (!confirm(`¿Reabrir el grupo «${g.nombre}»? Su operador podrá volver a recibir registros y a enviarlo.`)) return;
+  if (!await confirmar(`¿Reabrir el grupo «${g.nombre}»? Su operador podrá volver a recibir registros y a enviarlo.`)) return;
   try {
     await DB.rpc('reabrir_grupo', { p_grupo: id });
     avisoMsg($('#msgRegistros'), 'ok', `El grupo <b>${esc(g.nombre)}</b> se reabrió.`);
@@ -5556,13 +5797,13 @@ async function accionPt(btn){
       else { ptAbiertos.add(id); ptMiembros.set(id, (await DB.rpc('miembros_grupo', { p_grupo: id })) || []); }
       pintarPortal();
     } else if (op === 'numero'){
-      const v = prompt(`¿Cuántas personas tiene el grupo «${g.nombre}»? (mínimo ${Math.max(g.registradas, 1)}, máximo 300)`, String(g.personas_esperadas));
+      const v = await pedir(`¿Cuántas personas tiene el grupo «${g.nombre}»? (mínimo ${Math.max(g.registradas, 1)}, máximo 300)`, String(g.personas_esperadas));
       if (v === null) return;
       await DB.rpc('actualizar_grupo', { p_grupo: id, p_esperadas: Number(v) });
       avisoMsg(m, 'ok', 'Se actualizó el número de personas.');
       await cargarPortal();
     } else if (op === 'enviar'){
-      if (!confirm(`¿Enviar el grupo «${g.nombre}» al Cabildo con ${g.registradas} persona(s) registrada(s)?\n\nDespués de enviarlo, el enlace deja de recibir registros.`)) return;
+      if (!await confirmar(`¿Enviar el grupo «${g.nombre}» al Cabildo con ${g.registradas} persona(s) registrada(s)?\n\nDespués de enviarlo, el enlace deja de recibir registros.`)) return;
       const tarjeta = btn.closest('.pt-grupo'), ref = tarjeta.querySelector('[data-ptref]'), val = tarjeta.querySelector('[data-ptval]');
       await DB.rpc('enviar_grupo', { p_grupo: id, p_pago_referencia: ref ? ref.value.trim() : '', p_pago_valor: val && val.value !== '' ? Number(val.value) : null });
       avisoMsg(m, 'ok', `El grupo <b>${esc(g.nombre)}</b> fue enviado al Cabildo. Aparecerá en su panel para revisión.`);
@@ -5575,7 +5816,7 @@ async function cambiarRolOperador(sel){
   if (!o) return;
   const nuevo = sel.value;
   if (nuevo === o.rol) return;
-  if (!confirm(`¿Cambiar a ${o.email} a ${ROL_TXT[nuevo] || nuevo}?`)){ sel.value = o.rol; return; }
+  if (!await confirmar(`¿Cambiar a ${o.email} a ${ROL_TXT[nuevo] || nuevo}?`)){ sel.value = o.rol; return; }
   try {
     await llamarOperadores({ accion: 'rol', user_id: id, rol: nuevo });
     avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> ahora es ${esc(ROL_TXT[nuevo] || nuevo)}.`);
@@ -5602,7 +5843,7 @@ async function eliminarRegistroActual(){
   const { fila } = detalle, m = $('#msgEliminar'), motivo = ($('#txtMotivoEliminar').value || '').trim();
   if (motivo.length < 5){ avisoMsg(m, 'err', 'Escriba el motivo de la eliminación (mínimo 5 caracteres).'); return; }
   const aviso2 = fila.codigo ? '\n\nEste registro YA TIENE constancia: la constancia dejará de poder verificarse.' : '';
-  if (!confirm(`¿ELIMINAR el registro ${fila.folio}?\n\nSus datos se borran para siempre. Queda anotado en la bitácora quién lo eliminó, la fecha, la hora y el motivo.${aviso2}\n\nEsto no se puede deshacer.`)) return;
+  if (!await confirmar(`¿ELIMINAR el registro ${fila.folio}?\n\nSus datos se borran para siempre. Queda anotado en la bitácora quién lo eliminó, la fecha, la hora y el motivo.${aviso2}\n\nEsto no se puede deshacer.`)) return;
   const btn = $('#btnEliminarReg'); btn.disabled = true;
   try {
     const log = await DB.eliminarRegistro(fila.folio, motivo);
@@ -5706,20 +5947,20 @@ async function accionOperador(btn){
   try {
     if (btn.dataset.op === 'estado'){
       const queda = !o.activo;
-      if (!queda && !confirm(`¿Desactivar a ${o.email}? Ya no podrá entrar al panel.`)) return;
+      if (!queda && !await confirmar(`¿Desactivar a ${o.email}? Ya no podrá entrar al panel.`)) return;
       await llamarOperadores({ accion: 'estado', user_id: id, activo: queda });
       avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> quedó ${queda ? 'activo' : 'desactivado'}.`);
     } else if (btn.dataset.op === 'rol'){
       const nuevo = o.rol === 'admin' ? 'operador' : 'admin';
-      if (!confirm(`¿Cambiar a ${o.email} a ${nuevo === 'admin' ? 'administrador' : 'operador'}?`)) return;
+      if (!await confirmar(`¿Cambiar a ${o.email} a ${nuevo === 'admin' ? 'administrador' : 'operador'}?`)) return;
       await llamarOperadores({ accion: 'rol', user_id: id, rol: nuevo });
       avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> ahora es ${nuevo === 'admin' ? 'administrador' : 'operador'}.`);   // "nuevo" se calculó antes de la llamada
     } else if (btn.dataset.op === 'eliminar'){
-      if (!confirm(`¿ELIMINAR a ${o.email}${o.nombre ? ' (' + o.nombre + ')' : ''}?\n\nSe borra su usuario y ya no podrá entrar. Esto no se puede deshacer.\nSi solo quiere quitarle el acceso por un tiempo, use "Desactivar".`)) return;
+      if (!await confirmar(`¿ELIMINAR a ${o.email}${o.nombre ? ' (' + o.nombre + ')' : ''}?\n\nSe borra su usuario y ya no podrá entrar. Esto no se puede deshacer.\nSi solo quiere quitarle el acceso por un tiempo, use "Desactivar".`)) return;
       await llamarOperadores({ accion: 'eliminar', user_id: id });
       avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> fue eliminado.`);
     } else if (btn.dataset.op === 'clave'){
-      if (!confirm(`¿Generar una clave nueva para ${o.email}? La anterior dejará de servir.`)) return;
+      if (!await confirmar(`¿Generar una clave nueva para ${o.email}? La anterior dejará de servir.`)) return;
       const clave = generarClave();
       await llamarOperadores({ accion: 'clave', user_id: id, password: clave });
       avisoMsg(m, 'ok', `Nueva clave de <b>${esc(o.email)}</b>: <span class="codigo">${esc(clave)}</span><br>Entréguela ahora; no se vuelve a mostrar.`);
@@ -5817,6 +6058,8 @@ function init(){
     pintarLista();
   });
   $('#buscar').addEventListener('input', pintarLista);
+  $('#hoyLista').addEventListener('click', ev => { const b = ev.target.closest('button[data-h]'); if (b) accionHoy(b); });
+  $('#hoyLista').addEventListener('change', ev => { const sl = ev.target.closest('select[data-hguia]'); if (sl) hoyUi.set(sl.dataset.hguia, sl.value); });
   // Ingreso: Enter envía y el botón «Mostrar» deja ver la clave
   ['#loginCorreo', '#loginClave'].forEach(sel => $(sel).addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); $('#btnEntrar').click(); } }));
   $('#btnVerClave').onclick = () => {
@@ -5836,7 +6079,8 @@ function init(){
   $$('.navbar [data-nav]').forEach(b => b.onclick = () => {
     $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false');
     const a = b.dataset.nav;
-    if (a === 'porverificar') verRegistros('recibido');
+    if (a === 'hoy') irA('secHoy');
+    else if (a === 'porverificar') verRegistros('recibido');
     else if (a === 'registros') verRegistros('todos');
     else if (a === 'calendario') irA('secCalendario');
   });
@@ -5887,10 +6131,10 @@ function init(){
     $('#calGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   $('#verEntrada').addEventListener('keydown', e => { if (e.key === 'Enter') verificarEntrada($('#verEntrada').value); });
-  $('#btnExcel').onclick = () => exportarExcel().catch(e => alert('No se pudo generar el Excel: ' + humano(e)));
-  $('#btnCsvPersonas').onclick = () => exportarPersonas().catch(e => alert(humano(e)));
+  $('#btnExcel').onclick = () => exportarExcel().catch(e => avisar('No se pudo generar el Excel: ' + humano(e)));
+  $('#btnCsvPersonas').onclick = () => exportarPersonas().catch(e => avisar(humano(e)));
   $('#btnCsvConstancias').onclick = exportarConstancias;
-  $('#btnRespaldo').onclick = () => exportarRespaldo().catch(e => alert(humano(e)));
+  $('#btnRespaldo').onclick = () => exportarRespaldo().catch(e => avisar(humano(e)));
   const input = $('#archivos'), drop = $('#drop');
   $('#btnElegir').onclick = () => input.click();
   input.onchange = () => { if (input.files.length) importarArchivos(Array.from(input.files)); input.value = ''; };
