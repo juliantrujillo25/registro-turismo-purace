@@ -5388,8 +5388,33 @@ async function cargarPortal(){
 function miembrosHtml(id){
   const m = ptMiembros.get(id) || [];
   if (!m.length) return '<p class="nota-p" style="margin-top:10px">Todavía no se ha registrado nadie.</p>';
-  return `<table class="tabla" style="margin-top:10px"><thead><tr><th>#</th><th>Nombre</th><th>Estado</th><th>Registrado</th></tr></thead><tbody>${
-    m.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.nombre)}</td><td>${esc(PT_ESTADO[x.estado] || x.estado)}</td><td>${fechaCorta(x.registrado_en)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="tabla" style="margin-top:10px"><thead><tr><th>#</th><th>Nombre</th><th>Estado</th><th>Registrado</th><th>Constancia</th></tr></thead><tbody>${
+    m.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.nombre)}</td><td>${esc(PT_ESTADO[x.estado] || x.estado)}</td><td>${fechaCorta(x.registrado_en)}</td><td>${x.tiene_constancia ? `<button class="btn sec" type="button" data-pt="const1" data-folio="${esc(x.folio)}">Descargar</button>` : '<span class="dato" style="text-transform:none">Aún no</span>'}</td></tr>`).join('')}</tbody></table>`;
+}
+// Constancias de los integrantes habilitados: el operador las recibe aquí, solo las de sus propios grupos
+async function descargarConstanciasPt(g, folio){
+  const m = $('#msgPt');
+  const filas = (await DB.rpc('constancias_grupo', { p_grupo: g.id, p_folio: folio || null })) || [];
+  if (!filas.length){ avisoMsg(m, 'err', 'Todavía no hay constancias emitidas en este grupo. El Cabildo las genera cuando verifica el pago.'); return; }
+  const prep = async f => {
+    const rec = { ...f.datos, codigo: f.codigo, firma: f.firma || null, firmada_en: f.firmada_en || null, guiaNombre: g.guias_nombres || '', guardia_nombre: f.guardia_nombre || g.guardia_nombre || '' };
+    const png = await constanciaPNG(rec, f.datos.idioma);
+    return { nombre: `Constancia-${f.folio}-${slugArchivo(f.titular)}.png`, png };
+  };
+  if (folio){
+    const a = await prep(filas[0]);
+    descargar(a.png, a.nombre);
+    avisoMsg(m, 'ok', 'Se descargó la constancia. Reenvíela a la persona por WhatsApp o correo.');
+    return;
+  }
+  const archivos = [];
+  for (const [i, f] of filas.entries()){
+    avisoMsg(m, 'info', `Preparando constancias… ${i + 1} de ${filas.length}`);
+    const a = await prep(f);
+    archivos.push({ nombre: a.nombre, datos: new Uint8Array(await a.png.arrayBuffer()) });
+  }
+  descargar(zipSinComprimir(archivos), `Constancias-${slugArchivo(g.nombre)}-${hoyISO()}.zip`);
+  avisoMsg(m, 'ok', `Se descargó el ZIP con <b>${filas.length}</b> constancia(s) del grupo <b>${esc(g.nombre)}</b>. Cada imagen lleva el nombre de la persona, para reenviársela.`);
 }
 function pintarPortal(){
   const cont = $('#ptLista');
@@ -5409,6 +5434,7 @@ function pintarPortal(){
         <div class="acciones" style="margin-top:10px"><input type="text" data-ptref maxlength="120" placeholder="Referencia del pago (consignación o transferencia)" style="flex:1 1 280px"><input type="number" data-ptval min="0" placeholder="Valor total pagado" style="flex:0 1 180px"></div>
         <p class="nota-p" style="margin:4px 0 0">Si ya pagó por todo el grupo, anótelo aquí antes de enviar: el Cabildo lo verá junto al grupo.</p>`
         : `<p class="nota-p" style="margin-top:10px">Este grupo ya está en el Cabildo.${(g.pago_referencia || g.pago_valor != null) ? ` Pago informado: <b>${esc(g.pago_referencia || '—')}</b>${g.pago_valor != null ? ' · <b>' + esc(dinero(g.pago_valor)) + '</b>' : ''}.` : ''} Si falta alguien, pida al Cabildo que lo reabra.</p>`}
+      ${g.constancias > 0 ? `<div class="msg ok" role="status" style="margin-top:10px"><b>${g.constancias} de ${g.registradas}</b> constancias listas.${g.constancias < g.registradas ? ' Las demás las emite el Cabildo cuando verifica el pago.' : ''} <button class="btn" type="button" data-pt="zipconst" style="margin-left:8px">Descargar constancias (ZIP)</button></div>` : ''}
       <div class="acciones" style="margin-top:10px">
         <button class="btn sec" type="button" data-pt="miembros">${ptAbiertos.has(g.id) ? 'Ocultar integrantes' : 'Ver integrantes'}</button>
         ${abierto ? `<button class="btn sec" type="button" data-pt="numero">Cambiar número de personas</button><button class="btn" type="button" data-pt="enviar" ${g.registradas < 1 ? 'disabled title="Todavía no se ha registrado nadie"' : ''}>Enviar al Cabildo</button>` : ''}
@@ -5445,6 +5471,10 @@ async function accionPt(btn){
     } else if (op === 'wa'){
       const txt = `Registro del grupo «${g.nombre}» para el territorio ancestral de Puracé (ingreso ${fechaIng(g.fecha_ingreso)}). Abra este enlace, llene sus datos y firme su acta: ${url}`;
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    } else if (op === 'zipconst' || op === 'const1'){
+      btn.disabled = true;
+      try { await descargarConstanciasPt(g, op === 'const1' ? btn.dataset.folio : null); }
+      finally { btn.disabled = false; }
     } else if (op === 'miembros'){
       if (ptAbiertos.has(id)) ptAbiertos.delete(id);
       else { ptAbiertos.add(id); ptMiembros.set(id, (await DB.rpc('miembros_grupo', { p_grupo: id })) || []); }
