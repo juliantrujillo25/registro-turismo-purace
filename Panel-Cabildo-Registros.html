@@ -254,7 +254,7 @@ h3.hoy-tit{font-family:var(--f-titulo);font-size:21px;font-weight:600;margin:4px
 #tourCard h3{margin:0 0 6px;font-family:var(--f-titulo);font-size:23px;line-height:1.15;color:#0f2a3d}
 #tourCard p{margin:0 0 14px;font-size:16px;line-height:1.45;color:var(--texto)}
 #tourCard .pie{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-#tourCard .pie .btn{min-width:120px}
+#tourCard .pie .btn{min-width:0;padding:10px 14px}
 @media (prefers-reduced-motion:reduce){#tourHueco{transition:none}}
 /* Portal del operador turístico */
 .hoy-card.pt-grupo{margin-top:0}
@@ -604,7 +604,7 @@ details.pt-mas summary{cursor:pointer;font-weight:600;color:var(--azul);min-heig
     <div class="paso" id="tourPaso"></div>
     <h3 id="tourTitulo"></h3>
     <p id="tourTexto"></p>
-    <div class="pie"><button class="btn sec" type="button" id="tourSaltar">Saltar</button><button class="btn" type="button" id="tourSig">Siguiente</button></div>
+    <div class="pie"><button class="btn sec" type="button" id="tourSaltar">Saltar</button><span style="display:flex;gap:10px;margin-left:auto"><button class="btn sec oculto" type="button" id="tourAtras">Atrás</button><button class="btn" type="button" id="tourSig">Siguiente</button></span></div>
   </div>
 </div>
 <div id="avisos" aria-live="polite" aria-atomic="false"></div>
@@ -4582,20 +4582,34 @@ let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 /* ---------- Recorrido de primer uso: 3 pasos, se puede saltar y se puede volver a ver ---------- */
 const TOUR = [
   { sel: '#hoyKpis', t: 'Cómo va el día', x: 'Estos números le dicen cuántas personas ingresan hoy frente al cupo, cuántos registros faltan por revisar y cuántos ya están habilitados.' },
-  { sel: '#hoyLista .hoy-card, #hoyLista .hoy-vacio', t: 'Un botón por paso', x: 'En cada tarjeta, el botón grande es lo que sigue: revisar el pago y las condiciones, generar la constancia y enviarla por WhatsApp.' },
-  { sel: '.navbar', t: 'Para moverse por el panel', x: 'Hoy, Registros, Calendario y Más (verificar una constancia, exportar y su cuenta). Si le cuesta leer, arriba está el botón Letra grande.' }
+  { sel: '#hoyLista .hoy-card, #hoyLista .hoy-vacio', t: 'Cada registro, una tarjeta', x: 'Cada persona o grupo que se registra aparece como una tarjeta. Salen primero los de ingreso más próximo.' },
+  { sel: '#hoyLista .hoy-card .hoy-pasos', t: 'Los tres pasos', x: 'Registrado: ya envió sus datos. Revisado: usted comprobó el pago y las condiciones. Habilitado: ya tiene su constancia y puede ingresar.' },
+  { sel: '#hoyLista .hoy-card .acc .btn:not(.sec)', t: 'Un botón por paso', x: 'El botón grande es siempre lo que sigue: revisar el pago y las condiciones, generar la constancia y enviarla por WhatsApp. «Ver detalle» abre todos los datos y el acta.' },
+  { sel: '#hoyLista [data-h="grupo"]', t: 'Los grupos de agencias', x: 'Cuando una agencia envía su grupo, aparece como una sola tarjeta. «Revisar el grupo» abre sus integrantes para verificar el pago de todos, asignar guías y generar todas las constancias juntas.' },
+  { sel: '.navbar', t: 'Para moverse por el panel', x: 'Hoy, Registros, Calendario y Más. El número naranja de «Hoy» es cuántos registros esperan su revisión.' },
+  { sel: '#secRegistros .filtros', t: 'Todos los registros', x: 'En «Registros» está la lista completa. Filtre por estado (Recibidos, Verificados, Habilitados) o escriba un nombre, un documento o un folio en el buscador.' },
+  { sel: '#secCalendario .cal-leyenda', t: 'Calendario y cupo', x: 'Cada día muestra las personas registradas frente al cupo: verde hay lugar, naranja casi lleno, rojo lleno. Toque un día para ver quién ingresa o cambiarle el cupo.' },
+  { sel: '#listaMas', abrir: true, t: 'El menú «Más»', x: 'Aquí verifica una constancia en la entrada, exporta los datos a Excel, cambia su clave y vuelve a ver este recorrido.' },
+  { sel: '#btnLetra', t: 'Letra grande', x: 'Si le cuesta leer, este botón agranda todo el panel. Queda guardado en este equipo.' }
 ];
 const TOUR_PT = [
   { sel: '#ptKpis', t: 'Su resumen', x: 'Aquí ve cuántos grupos tiene abiertos, cuántas personas se han registrado y cuántas constancias están listas.' },
-  { sel: '#secPtCrear', t: 'Cree un grupo', x: 'Escriba el nombre, la fecha, la ruta y cuántas personas son. Le damos un enlace para compartir por WhatsApp.' },
-  { sel: '#ptLista .hoy-card, #ptLista .hoy-vacio', t: 'Un botón por paso', x: 'Cada grupo tiene un botón grande con lo que sigue: compartir el enlace, enviarlo al Cabildo y descargar las constancias. Si le cuesta leer, arriba está Letra grande.' }
+  { sel: '#secPtCrear .acciones', t: 'Cree un grupo', x: 'Escriba el nombre, la fecha, la ruta y cuántas personas son. Le damos un enlace para compartir por WhatsApp.' },
+  { sel: '#ptLista .pt-grupo .pt-cab, #ptLista .hoy-vacio', t: 'Una tarjeta por grupo', x: 'Cada grupo que crea aparece aquí, con cuántas personas se han registrado.' },
+  { sel: '#ptLista .pt-grupo .hoy-pasos', t: 'Los tres pasos del grupo', x: 'Registrando: su gente se está registrando con el enlace. Enviado al Cabildo: usted ya envió el grupo. Constancias listas: el Cabildo ya las emitió.' },
+  { sel: '#ptLista .pt-grupo .acc .btn', t: 'Un botón por paso', x: 'El botón grande es lo que sigue: compartir el enlace por WhatsApp, enviar el grupo al Cabildo o descargar las constancias.' },
+  { sel: '#ptLista .pt-pago', t: 'El pago del grupo', x: 'Si ya pagó por todo el grupo, anote la referencia y el valor antes de enviar: el Cabildo lo verá junto al grupo. Es opcional.' },
+  { sel: '#ptLista details.pt-mas summary', t: 'Más opciones', x: 'Aquí está el código QR para mostrar a su gente, la lista de integrantes y el cambio del número de personas.' },
+  { sel: '#secPtCuenta', t: 'Su clave', x: 'Cámbiela cuando quiera: debe tener al menos 10 caracteres, con letras y números.' },
+  { sel: '#btnLetra', t: 'Letra grande y ayuda', x: 'Si le cuesta leer, «Letra grande» agranda todo. Con «Ver el recorrido», arriba, vuelve a ver esta ayuda.' }
 ];
-let TOUR_ACT = TOUR, tourClave = 'pc-tour-visto', tourRaiz = '#principal';
+let TOUR_ACT = TOUR, tourClave = 'pc-tour-visto-2', tourRaiz = '#principal';
 let tourI = 0, tourActivo = false;
 const zoomPagina = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
 function tourMarcarVisto(){ try { localStorage.setItem(tourClave, '1'); } catch (e) {} }
 function tourCerrar(){
   tourActivo = false; $('#tour').classList.add('oculto'); tourMarcarVisto();
+  if ($('#menuMas').classList.contains('abierto')) $('#btnMas').click();
   window.removeEventListener('resize', tourPosicionar);
   window.removeEventListener('scroll', tourPosicionar);
 }
@@ -4615,11 +4629,16 @@ function tourPosicionar(){
   card.style.left = Math.max(12, Math.min(left, vw - ancho - 12)) + 'px';
 }
 function tourPaso(){
-  const p = TOUR_ACT[tourI], el = document.querySelector(p.sel);
+  const p = TOUR_ACT[tourI];
+  // el menú «Más» se abre solo mientras se explica
+  const abierto = $('#menuMas').classList.contains('abierto');
+  if (!!p.abrir !== abierto) $('#btnMas').click();
+  const el = document.querySelector(p.sel);
   $('#tourPaso').textContent = 'Paso ' + (tourI + 1) + ' de ' + TOUR_ACT.length;
   $('#tourTitulo').textContent = p.t; $('#tourTexto').textContent = p.x;
   $('#tourSig').textContent = tourI === TOUR_ACT.length - 1 ? 'Entendido' : 'Siguiente';
   $('#tourSaltar').classList.toggle('oculto', tourI === TOUR_ACT.length - 1);
+  $('#tourAtras').classList.toggle('oculto', tourI === 0);
   if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' });
   tourPosicionar();
   [120, 400, 900].forEach(ms => setTimeout(tourPosicionar, ms));
@@ -4627,17 +4646,21 @@ function tourPaso(){
 }
 function iniciarTour(forzar, cual){
   const pt = cual === 'pt';
-  TOUR_ACT = pt ? TOUR_PT : TOUR; tourClave = pt ? 'pc-tour-pt-visto' : 'pc-tour-visto'; tourRaiz = pt ? '#portalTuristico' : '#principal';
+  tourClave = pt ? 'pc-tour-pt-visto-2' : 'pc-tour-visto-2'; tourRaiz = pt ? '#portalTuristico' : '#principal';
   if (!forzar){ try { if (localStorage.getItem(tourClave) === '1') return; } catch (e) {} }
   if (tourActivo || $(tourRaiz).classList.contains('oculto')) return;
+  // Solo se muestran los pasos que tienen algo que enseñar en este momento (por ejemplo, sin grupos de agencias se salta ese paso)
+  TOUR_ACT = (pt ? TOUR_PT : TOUR).filter(p => { const el = document.querySelector(p.sel); return !!el && (p.abrir || el.getBoundingClientRect().height > 0); });
+  if (!TOUR_ACT.length) return;
   tourActivo = true; tourI = 0;
   $('#tour').classList.remove('oculto');
   window.addEventListener('resize', tourPosicionar);
   window.addEventListener('scroll', tourPosicionar, { passive: true });
   tourPaso();
 }
-$('#tourSig').onclick = () => { if (tourI >= TOUR_ACT.length - 1){ tourCerrar(); avisar('Listo. Puede volver a ver este recorrido ' + (tourClave === 'pc-tour-pt-visto' ? 'con el botón Ver el recorrido.' : 'en Más › Ver el recorrido de ayuda.'), 'ok'); return; } tourI++; tourPaso(); };
-$('#tourSaltar').onclick = () => { tourCerrar(); avisar('Puede ver el recorrido cuando quiera ' + (tourClave === 'pc-tour-pt-visto' ? 'con el botón Ver el recorrido.' : 'en Más › Ver el recorrido de ayuda.'), 'ok'); };
+$('#tourSig').onclick = () => { if (tourI >= TOUR_ACT.length - 1){ tourCerrar(); avisar('Listo. Puede volver a ver este recorrido ' + (tourClave === 'pc-tour-pt-visto-2' ? 'con el botón Ver el recorrido.' : 'en Más › Ver el recorrido de ayuda.'), 'ok'); return; } tourI++; tourPaso(); };
+$('#tourAtras').onclick = () => { if (tourI > 0){ tourI--; tourPaso(); } };
+$('#tourSaltar').onclick = () => { tourCerrar(); avisar('Puede ver el recorrido cuando quiera ' + (tourClave === 'pc-tour-pt-visto-2' ? 'con el botón Ver el recorrido.' : 'en Más › Ver el recorrido de ayuda.'), 'ok'); };
 document.addEventListener('keydown', ev => { if (tourActivo && ev.key === 'Escape'){ ev.preventDefault(); tourCerrar(); } });
 
 /* ---------- Iconos (dibujados aquí, sin depender de internet) ---------- */
@@ -6308,7 +6331,7 @@ function init(){
   };
   $('#listaMas [data-tour]').onclick = () => { $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); iniciarTour(true); };
   $$('#listaMas [data-ir]').forEach(b => b.onclick = () => { $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); irA(b.dataset.ir); });
-  document.addEventListener('click', ev => { if (!ev.target.closest('#menuMas')){ $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', ev => { if (!ev.target.closest('#menuMas') && !ev.target.closest('#tour')){ $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); } });
   $$('.stat.tocable').forEach(el => {
     const ir = () => verRegistros(el.dataset.irFiltro);
     el.addEventListener('click', ir);
