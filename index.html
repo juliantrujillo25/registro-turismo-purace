@@ -175,8 +175,8 @@ ul.lista-res li::before{content:"\2715";color:#c0651a}
       <p id="grupoDetalle" class="nota-p" style="margin:0"></p>
     </div>
     <div class="seg" id="segTipo" role="group">
-      <button type="button" id="btnIndividual" aria-pressed="true" data-i18n="seg.ind">Individual</button>
-      <button type="button" id="btnGrupo" aria-pressed="false" data-i18n="seg.grp">Grupo</button>
+      <button type="button" id="btnGrupo" aria-pressed="true" data-i18n="seg.grp">Grupo o familia</button>
+      <button type="button" id="btnIndividual" aria-pressed="false" data-i18n="seg.ind">Una persona</button>
     </div>
 
     <details class="card reglas-movil">
@@ -2603,7 +2603,7 @@ const T = {
     'title.reg': 'Registro de ingreso al Territorio Ancestral',
     'title.const': 'Constancia de registro',
     'title.verif': 'Verificación de constancia',
-    'seg.ind': 'Individual', 'seg.grp': 'Grupo',
+    'seg.ind': 'Una persona', 'seg.grp': 'Grupo o familia',
     'rr.tit.rec': 'Recomendaciones', 'rr.tit.res': 'Restricciones', 'rr.resumen': 'Recomendaciones y restricciones del territorio',
     'rr.r1': 'Usar ropa y calzado cómodo e impermeable y demás elementos para cubrirse del frío, como guantes, bufanda, gorro y/o capa.',
     'rr.r2': 'Llevar snacks, frutas y agua para consumir durante el recorrido.',
@@ -2676,7 +2676,7 @@ const T = {
     'title.reg': 'Entry registration – Ancestral Territory',
     'title.const': 'Registration certificate',
     'title.verif': 'Certificate verification',
-    'seg.ind': 'Individual', 'seg.grp': 'Group',
+    'seg.ind': 'One person', 'seg.grp': 'Group or family',
     'rr.tit.rec': 'Recommendations', 'rr.tit.res': 'Restrictions', 'rr.resumen': 'Recommendations and restrictions',
     'rr.r1': 'Wear comfortable, waterproof clothing and footwear, plus warm gear such as gloves, scarf, hat and/or cape.',
     'rr.r2': 'Bring snacks, fruit and water for the walk.',
@@ -2749,7 +2749,7 @@ const T = {
     'title.reg': 'Enregistrement d\'entrée – Territoire ancestral',
     'title.const': 'Attestation d\'enregistrement',
     'title.verif': 'Vérification de l\'attestation',
-    'seg.ind': 'Individuel', 'seg.grp': 'Groupe',
+    'seg.ind': 'Une personne', 'seg.grp': 'Groupe ou famille',
     'rr.tit.rec': 'Recommandations', 'rr.tit.res': 'Interdictions', 'rr.resumen': 'Recommandations et interdictions',
     'rr.r1': 'Porter des vêtements et des chaussures confortables et imperméables, ainsi que de quoi se protéger du froid : gants, écharpe, bonnet et/ou cape.',
     'rr.r2': 'Emporter des en-cas, des fruits et de l\'eau pour le parcours.',
@@ -2822,7 +2822,7 @@ const T = {
     'title.reg': 'Registo de entrada – Território Ancestral',
     'title.const': 'Declaração de registo',
     'title.verif': 'Verificação da declaração',
-    'seg.ind': 'Individual', 'seg.grp': 'Grupo',
+    'seg.ind': 'Uma pessoa', 'seg.grp': 'Grupo ou família',
     'rr.tit.rec': 'Recomendações', 'rr.tit.res': 'Proibições', 'rr.resumen': 'Recomendações e proibições',
     'rr.r1': 'Usar roupa e calçado confortáveis e impermeáveis, além de itens para o frio, como luvas, cachecol, gorro e/ou capa.',
     'rr.r2': 'Levar lanches, frutas e água para consumir durante o percurso.',
@@ -2895,7 +2895,7 @@ const T = {
     'title.reg': 'Einreiseregistrierung – Traditionelles Territorium',
     'title.const': 'Registrierungsbescheinigung',
     'title.verif': 'Prüfung der Bescheinigung',
-    'seg.ind': 'Einzeln', 'seg.grp': 'Gruppe',
+    'seg.ind': 'Eine Person', 'seg.grp': 'Gruppe oder Familie',
     'rr.tit.rec': 'Empfehlungen', 'rr.tit.res': 'Verbote', 'rr.resumen': 'Empfehlungen und Verbote',
     'rr.r1': 'Bequeme, wasserdichte Kleidung und Schuhe sowie Kälteschutz wie Handschuhe, Schal, Mütze und/oder Regenumhang tragen.',
     'rr.r2': 'Snacks, Obst und Wasser für den Weg mitnehmen.',
@@ -4784,7 +4784,7 @@ $('#btnIndividual').onclick = () => setTipo('individual');
   $('#btnNuevo').onclick = () => { location.replace(location.href.split(/[?#]/)[0] + (GRUPO ? '?g=' + encodeURIComponent(new URLSearchParams(location.search).get('g')) : '')); };
   construirReglas();
   aplicarIdioma();
-  setTipo('individual');
+  setTipo(new URLSearchParams(location.search).get('g') ? 'individual' : 'grupo');   // casi siempre van varias personas; con el enlace de un operador cada quien se registra
   $$('.lang-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $('#titulo').textContent = t('title.reg');
   document.title = t('docTitle');
