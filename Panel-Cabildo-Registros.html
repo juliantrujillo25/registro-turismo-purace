@@ -9,13 +9,13 @@
 :root{--azul:#005584;--azul-osc:#003f63;--cielo:#1b8fb5;--verde:#6dc82a;--beige:#f3f6f9;--texto:#1f2d3a;--muted:#64748b;--linea:#e2e8f0;--error:#c0392b}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--beige);color:var(--texto);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+body{background:var(--beige);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
 
 /* Encabezado */
 header{background:linear-gradient(120deg,var(--azul) 0%,var(--cielo) 100%);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,85,132,.25)}
 header .logo{height:54px;width:auto;flex:0 0 auto}
 header .sello{height:60px;width:60px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.65)}
-header .org{flex:1 1 280px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.92}
+header .org{flex:1 1 280px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.92}
 header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.01em}
 
 main{max-width:1240px;margin:0 auto;padding:22px 18px 48px}
@@ -32,7 +32,7 @@ h2{font-size:17px;margin:0 0 12px;color:#0f2a3d;font-weight:800}
 .stat:nth-child(3){border-top-color:var(--verde)}
 .stat:nth-child(4){border-top-color:#94a3b8}
 .stat .n{font-size:30px;font-weight:800;color:#0f2a3d;line-height:1.1}
-.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-top:4px}
+.stat .l{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-top:4px}
 
 /* Gráficos */
 .barras{position:relative;display:flex;align-items:stretch;gap:6px;height:230px;padding-top:6px}
@@ -41,7 +41,7 @@ h2{font-size:17px;margin:0 0 12px;color:#0f2a3d;font-weight:800}
 .barra .area{position:absolute;left:12%;right:12%;top:8px;bottom:34px}
 .barra .relleno{position:absolute;left:0;right:0;bottom:0;border-radius:6px 6px 0 0;min-height:2px}
 .barra .cupo-marca{position:absolute;left:-5px;right:-5px;height:2px;background:#1f2d3a;border-radius:2px}
-.barra .lbl{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+.barra .lbl{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:13px;color:var(--muted);font-weight:700}
 .barra.ok .relleno{background:var(--verde)}
 .barra.casi .relleno{background:#e8a317}
 .barra.lleno .relleno{background:#d64545}
@@ -50,7 +50,7 @@ h2{font-size:17px;margin:0 0 12px;color:#0f2a3d;font-weight:800}
 .dona{width:170px;height:170px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .dona span{background:#fff;width:112px;height:112px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dona b{font-size:26px;color:#0f2a3d;line-height:1}
-.dona small{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.dona small{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
 .leyenda{list-style:none;margin:0;padding:0;font-size:15px}
 .leyenda li{display:flex;align-items:center;gap:10px;margin:8px 0}
 .leyenda i{width:14px;height:14px;border-radius:4px;display:inline-block;flex:0 0 auto}
@@ -61,7 +61,7 @@ input,select,textarea{font:inherit;padding:10px 12px;border:1.5px solid #cbd5e1;
 input[type=text],input[type=search],input[type=url]{width:100%}
 input:focus,select:focus,textarea:focus{outline:3px solid rgba(27,143,181,.28);border-color:var(--cielo)}
 button{font:inherit;cursor:pointer}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--azul);background:var(--azul);color:#fff;font-weight:700;font-size:14px;transition:background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;min-height:44px;border-radius:10px;border:1.5px solid var(--azul);background:var(--azul);color:#fff;font-weight:700;font-size:15px;transition:background .15s}
 .btn:hover{background:var(--azul-osc)}
 .btn.sec{background:#fff;color:var(--azul)}
 .btn.sec:hover{background:#eef6fb}
@@ -72,7 +72,7 @@ button{font:inherit;cursor:pointer}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* Mensajes y resultados */
-.msg{border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;display:none}
+.msg{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px;display:none}
 .msg.ok{display:block;background:#ecfdf3;color:#166534;border:1px solid #bbf7d0}
 .msg.err{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
 .msg.info{display:block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
@@ -82,9 +82,9 @@ button{font:inherit;cursor:pointer}
 .res.info{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}
 
 /* Tablas */
-table.tabla{width:100%;border-collapse:collapse;font-size:14px}
+table.tabla{width:100%;border-collapse:collapse;font-size:15px}
 table.tabla th,table.tabla td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--linea);vertical-align:top}
-table.tabla th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0;background:#f8fafc}
+table.tabla th{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0;background:#f8fafc}
 table.tabla tr.fila:hover td{background:#f5fafd}
 table.tabla tr.fila-grupo td{background:#fff8e6;cursor:pointer;border-bottom:1px solid #f0d9a3}
 table.tabla tr.fila-grupo:hover td{background:#fff1cc}
@@ -93,11 +93,11 @@ table.tabla tr.sub td:first-child{padding-left:26px}
 .estado.g{background:#fde7c8;color:#7a3e00}
 .pt-grupo{border:1px solid var(--linea);border-radius:14px;padding:14px;margin-top:12px;background:#fff}
 .pt-enlace{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.pt-enlace input{flex:1 1 280px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.pt-enlace input{flex:1 1 280px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
 .scroll{max-height:460px;overflow:auto;border:1px solid var(--linea);border-radius:12px}
 .folio{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--azul)}
 .codigo{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.08em}
-.dato{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:2px}
+.dato{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:2px}
 .valor{color:var(--texto)}
 .firma-img{height:60px;border:1px solid var(--linea);border-radius:8px;background:#fff}
 .drop{border:2px dashed #94a3b8;border-radius:14px;padding:22px;text-align:center;background:#f8fafc;color:var(--muted)}
@@ -117,7 +117,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 @media (max-width:980px){.stats{grid-template-columns:1fr 1fr}}
 @media (max-width:820px){.grid2{grid-template-columns:1fr}}
 @media (max-width:560px){header h1{font-size:19px}.stats{grid-template-columns:1fr 1fr}.stat .n{font-size:24px}main{padding:16px 10px 40px}.card{padding:16px}}
-.etq-enlace{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gris,#52606d);margin-bottom:6px}
+.etq-enlace{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gris,#52606d);margin-bottom:6px}
 .qrbox canvas{width:180px;height:180px}
 
 /* Afiche para imprimir (A4) */
@@ -165,25 +165,56 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 
 <style>
 .filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.filtros button{border:1.5px solid var(--azul);background:#fff;color:var(--azul);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.filtros button{border:1.5px solid var(--azul);background:#fff;color:var(--azul);border-radius:99px;padding:10px 16px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer}
 .filtros button[aria-pressed="true"]{background:var(--azul);color:#fff}
-.estado{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:#fff4e5;color:#7a4a00;white-space:nowrap}
+.estado{display:inline-block;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:700;background:#fff4e5;color:#7a4a00;white-space:nowrap}
 .estado.c{background:#e8f5fc;color:#124a68}
 .estado.h{background:#edf7e3;color:#2f5a12}
 .estado.v{background:#e0f2fe;color:#075985}
 .bloque{border-top:1px solid var(--linea);margin-top:14px;padding-top:12px}
 .bloque h3{margin:0 0 8px}
-.nota-p{font-size:13px;color:var(--muted);margin:4px 0 8px}
-.banner{border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.nota-p{font-size:15px;color:var(--muted);margin:4px 0 8px}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .banner.prueba{background:#fff4e5;border:1px solid #f5d3a1;color:#7a4a00}
 .banner.ok{background:#edf7e3;border:1px solid #c5e3a4;color:#2f5a12}
-.login{max-width:420px;margin:30px auto}
-.login input{width:100%;margin-bottom:10px}
+.login{max-width:440px;margin:30px auto}
+.login input{width:100%;margin-bottom:12px}
 .login .btn{width:100%}
+.login .lbl{display:block;font-weight:700;margin:4px 0 6px;color:#0f2a3d}
+.clave-wrap{display:flex;gap:8px;align-items:flex-start}
+.clave-wrap input{flex:1 1 auto;margin-bottom:12px}
+.clave-wrap .btn{width:auto;flex:0 0 auto}
+.navbar{position:sticky;top:0;z-index:30;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:8px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.navbar button{flex:1 1 120px;min-height:48px;border-radius:10px;border:1.5px solid transparent;background:#f3f6f9;color:var(--azul);font-weight:800;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px}
+.navbar button:hover{background:#e3f0f8}
+.navbar button.activo,.navbar button[aria-expanded="true"]{background:var(--azul);color:#fff}
+.navbar .insignia{background:#e8590c;color:#fff;border-radius:99px;min-width:26px;height:26px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.navbar .insignia:empty{display:none}
+.menu-mas{position:relative;flex:1 1 120px;display:flex}
+.menu-mas > button{flex:1}
+.menu-mas .lista{position:absolute;right:0;top:calc(100% + 6px);min-width:260px;background:#fff;border:1px solid var(--linea);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:6px;display:none;z-index:40}
+.menu-mas.abierto .lista{display:block}
+.menu-mas .lista button{display:flex;width:100%;justify-content:flex-start;margin:0 0 4px;background:#fff;min-height:48px;font-size:16px}
+.menu-mas .lista button:last-child{margin-bottom:0}
+#principal > section{scroll-margin-top:84px}
+.stat.tocable{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.stat.tocable:hover{box-shadow:0 4px 14px rgba(0,85,132,.2);transform:translateY(-1px)}
+.stat.tocable:focus-visible{outline:3px solid rgba(27,143,181,.5)}
+.stat .ver{font-size:14px;color:var(--azul);font-weight:700;margin-top:6px}
+/* En el celular el menú va abajo, como en una aplicación, para no tapar los títulos */
+@media (max-width:700px){
+  .navbar{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;border-radius:14px 14px 0 0;flex-wrap:nowrap;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(15,23,42,.18)}
+  .navbar button{flex:1 1 0;min-width:0;min-height:56px;font-size:14px;line-height:1.15;padding:6px 4px;flex-direction:column;gap:2px}
+  .menu-mas{flex:1 1 0;min-width:0}
+  .menu-mas .lista{right:0;left:auto;top:auto;bottom:calc(100% + 8px);min-width:min(290px,calc(100vw - 24px))}
+  .menu-mas .lista button{flex-direction:row;font-size:16px;padding:8px 14px}
+  main{padding-bottom:104px}
+  #principal > section{scroll-margin-top:12px}
+}
 .oculto{display:none!important}
 .oculto{display:none!important}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cal-grid .dow{font-size:12px;font-weight:700;color:var(--muted);text-align:center;text-transform:uppercase;padding:4px 0}
+.cal-grid .dow{font-size:14px;font-weight:700;color:var(--muted);text-align:center;text-transform:uppercase;padding:4px 0}
 .cal-celda{border:1.5px solid var(--linea);border-radius:10px;padding:6px;min-height:56px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--texto);min-width:0}
 .cal-celda.ok{background:#edf7e3;border-color:#c5e3a4}
 .cal-celda.casi{background:#fff4e5;border-color:#f5d3a1}
@@ -191,8 +222,8 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 .cal-celda.vacio{opacity:.5}
 .cal-celda.sel{outline:3px solid var(--cielo)}
 .cal-celda .d{font-weight:800;color:var(--azul)}
-.cal-celda .n{font-size:12px;color:var(--muted)}
-.cal-leyenda{font-size:13px;color:var(--muted);margin-bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cal-celda .n{font-size:14px;color:var(--muted)}
+.cal-leyenda{font-size:15px;color:var(--muted);margin-bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--linea)}
 .sw.ok{background:#edf7e3}.sw.casi{background:#fff4e5}.sw.lleno{background:#fdecea}
 .cal-dia{margin-top:14px;border:1px solid var(--linea);border-radius:12px;padding:14px;background:var(--beige)}
@@ -213,12 +244,18 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 
   <!-- INICIO DE SESIÓN (solo con base compartida) -->
   <section id="login" class="card login oculto">
-    <h2>Ingreso del operador del panel</h2>
-    <p class="nota-p">Use el correo y la clave que le asignó el Cabildo.</p>
-    <input type="email" id="loginCorreo" placeholder="Correo" autocomplete="username">
-    <input type="password" id="loginClave" placeholder="Clave" autocomplete="current-password">
+    <h2>Ingreso al panel</h2>
+    <p class="nota-p">Escriba el correo y la clave que le dio el Cabildo.</p>
+    <label class="lbl" for="loginCorreo">Correo</label>
+    <input type="email" id="loginCorreo" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nombre@correo.com">
+    <label class="lbl" for="loginClave">Clave</label>
+    <div class="clave-wrap">
+      <input type="password" id="loginClave" autocomplete="current-password" placeholder="Su clave">
+      <button class="btn sec" id="btnVerClave" type="button" aria-pressed="false">Mostrar</button>
+    </div>
     <button class="btn" id="btnEntrar" type="button">Entrar</button>
     <div id="msgLogin" class="msg" role="alert"></div>
+    <p class="nota-p" style="margin-top:14px">¿Olvidó su clave? Pídasela al administrador del Cabildo: él le crea una nueva.</p>
   </section>
 
   <!-- PORTAL DEL OPERADOR TURÍSTICO (solo ven esto los usuarios con ese rol) -->
@@ -266,15 +303,48 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       <button class="btn sec oculto" id="btnSalir" type="button">Cerrar sesión</button>
     </div>
 
-    <!-- 1. RESUMEN -->
-    <section class="card">
-      <h2>1. Resumen</h2>
+    <nav class="navbar" aria-label="Secciones del panel">
+      <button type="button" data-nav="porverificar">Por verificar <span class="insignia" id="navInsignia"></span></button>
+      <button type="button" data-nav="registros">Registros</button>
+      <button type="button" data-nav="calendario">Calendario</button>
+      <div class="menu-mas" id="menuMas">
+        <button type="button" id="btnMas" aria-expanded="false" aria-haspopup="true">Más ▾</button>
+        <div class="lista" id="listaMas" role="menu">
+          <button type="button" role="menuitem" data-ir="secVerificar">Verificar una constancia</button>
+          <button type="button" role="menuitem" data-ir="secExportar">Exportar e importar</button>
+          <button type="button" role="menuitem" data-ir="secCuenta">Mi cuenta</button>
+          <button type="button" role="menuitem" data-ir="secOperadores">Operadores del panel</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- RESUMEN -->
+    <section class="card" id="secResumen">
+      <h2>Resumen</h2>
       <div class="stats">
-        <div class="stat"><div class="n" id="stRecibidos">0</div><div class="l">Por verificar</div></div>
-        <div class="stat"><div class="n" id="stConstancia">0</div><div class="l">Verificados (falta constancia)</div></div>
-        <div class="stat"><div class="n" id="stHabilitados">0</div><div class="l">Habilitados</div></div>
+        <div class="stat tocable" role="button" tabindex="0" data-ir-filtro="recibido" aria-label="Ver los registros por verificar"><div class="n" id="stRecibidos">0</div><div class="l">Por verificar</div><div class="ver">Tocar para ver ›</div></div>
+        <div class="stat tocable" role="button" tabindex="0" data-ir-filtro="verificado" aria-label="Ver los registros verificados"><div class="n" id="stConstancia">0</div><div class="l">Verificados (falta constancia)</div><div class="ver">Tocar para ver ›</div></div>
+        <div class="stat tocable" role="button" tabindex="0" data-ir-filtro="habilitado" aria-label="Ver los registros habilitados"><div class="n" id="stHabilitados">0</div><div class="l">Habilitados</div><div class="ver">Tocar para ver ›</div></div>
         <div class="stat"><div class="n" id="stPersonas">0</div><div class="l">Personas registradas</div></div>
       </div>
+    </section>
+
+    <!-- REGISTROS -->
+    <section class="card" id="secRegistros">
+      <h2>Registros de ingreso</h2>
+      <div id="msgRegistros" class="msg" role="status"></div>
+      <div class="filtros" role="group" aria-label="Filtrar">
+        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-filtro="recibido" aria-pressed="false">Recibidos</button>
+        <button type="button" data-filtro="verificado" aria-pressed="false">Verificados</button>
+        <button type="button" data-filtro="habilitado" aria-pressed="false">Habilitados</button>
+      </div>
+      <input type="search" id="buscar" aria-label="Buscar registros" placeholder="Buscar por folio, nombre, documento o teléfono…" style="width:100%;margin-bottom:10px">
+      <div class="scroll"><table class="tabla">
+        <thead><tr><th>Folio</th><th>Recibido</th><th>Tipo</th><th>Personas</th><th>Titular</th><th>Contacto</th><th>Estado</th><th>Acta</th></tr></thead>
+        <tbody id="tbRegistros"></tbody>
+      </table></div>
+      <p id="vacio" class="nota-p oculto">Aún no hay registros. Cuando los visitantes envíen su formulario, aparecerán aquí.</p>
     </section>
 
     <!-- GRÁFICOS: ocupación y estado -->
@@ -293,28 +363,9 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       </section>
     </div>
 
-    <!-- 2. REGISTROS -->
-    <section class="card">
-      <h2>2. Registros de ingreso</h2>
-      <div id="msgRegistros" class="msg" role="status"></div>
-      <div class="filtros" role="group" aria-label="Filtrar">
-        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-        <button type="button" data-filtro="recibido" aria-pressed="false">Recibidos</button>
-        <button type="button" data-filtro="verificado" aria-pressed="false">Verificados</button>
-        <button type="button" data-filtro="constancia" aria-pressed="false">Con constancia</button>
-        <button type="button" data-filtro="habilitado" aria-pressed="false">Habilitados</button>
-      </div>
-      <input type="search" id="buscar" placeholder="Buscar por folio, nombre, documento o teléfono…" style="width:100%;margin-bottom:10px">
-      <div class="scroll"><table class="tabla">
-        <thead><tr><th>Folio</th><th>Recibido</th><th>Tipo</th><th>Personas</th><th>Titular</th><th>Contacto</th><th>Estado</th><th>Acta</th></tr></thead>
-        <tbody id="tbRegistros"></tbody>
-      </table></div>
-      <p id="vacio" class="nota-p oculto">Aún no hay registros. Cuando los visitantes envíen su formulario, aparecerán aquí.</p>
-    </section>
-
-    <!-- 2b. CALENDARIO DE RESERVAS Y CUPO -->
-    <section class="card">
-      <h2>2b. Calendario de reservas y cupo</h2>
+    <!-- CALENDARIO DE RESERVAS Y CUPO -->
+    <section class="card" id="secCalendario">
+      <h2>Calendario y cupo</h2>
       <p class="nota-p">Cada día muestra las personas registradas frente al cupo. Toque un día para ver quién ingresa.</p>
       <div class="acciones" style="justify-content:space-between;margin-bottom:10px">
         <button class="btn sec" id="calAnt" type="button">‹ Mes anterior</button>
@@ -326,26 +377,26 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       <div id="calDia" class="cal-dia oculto"></div>
       <div class="cal-ajustes">
         <div><div class="dato">Cupo diario (personas por día)</div>
-          <div class="acciones"><input type="number" id="cupoGeneral" min="0" style="width:110px"><button class="btn sec" id="btnCupoGeneral" type="button">Guardar cupo general</button></div></div>
+          <div class="acciones"><input type="number" id="cupoGeneral" aria-label="Cupo diario general" min="0" style="width:110px"><button class="btn sec" id="btnCupoGeneral" type="button">Guardar cupo general</button></div></div>
         <div><div class="dato">Cupo especial para el día seleccionado</div>
-          <div class="acciones"><input type="number" id="cupoDia" min="0" placeholder="Ej.: 20" style="width:110px"><button class="btn sec" id="btnCupoDia" type="button">Fijar</button><button class="btn sec" id="btnCupoDiaQuitar" type="button">Usar el cupo general</button></div></div>
+          <div class="acciones"><input type="number" id="cupoDia" aria-label="Cupo especial para el día seleccionado" min="0" placeholder="Ej.: 20" style="width:110px"><button class="btn sec" id="btnCupoDia" type="button">Fijar</button><button class="btn sec" id="btnCupoDiaQuitar" type="button">Usar el cupo general</button></div></div>
       </div>
     </section>
 
-    <!-- 3. VERIFICAR -->
-    <section class="card">
-      <h2>3. Verificar una constancia</h2>
+    <!-- VERIFICAR -->
+    <section class="card" id="secVerificar">
+      <h2>Verificar una constancia</h2>
       <p class="nota-p">Escriba el folio y el código de la constancia, o pegue el enlace del QR.</p>
       <div class="acciones">
-        <input type="search" id="verEntrada" placeholder="Ej.: PC-261105-7K3F  A1B2 C3D4 E5F6" style="flex:1 1 320px">
+        <input type="search" id="verEntrada" aria-label="Folio y código de la constancia" placeholder="Ej.: PC-261105-7K3F  A1B2 C3D4 E5F6" style="flex:1 1 320px">
         <button class="btn" id="btnVerificar" type="button">Verificar</button>
       </div>
       <div id="resVer"></div>
     </section>
 
-    <!-- 4. EXPORTAR E IMPORTAR -->
-    <section class="card">
-      <h2>4. Exportar e importar</h2>
+    <!-- EXPORTAR E IMPORTAR -->
+    <section class="card" id="secExportar">
+      <h2>Exportar e importar</h2>
       <div class="acciones">
         <button class="btn" id="btnExcel" type="button">Excel con diseño y fórmulas (.xlsx)</button>
         <button class="btn sec" id="btnCsvPersonas" type="button">Exportar personas (CSV)</button>
@@ -362,9 +413,9 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       <div id="msgImp" class="msg" role="status"></div>
     </section>
 
-    <!-- 5. MI CUENTA (solo con base compartida) -->
+    <!-- MI CUENTA (solo con base compartida) -->
     <section class="card oculto" id="secCuenta">
-      <h2>5. Mi cuenta</h2>
+      <h2>Mi cuenta</h2>
       <p class="nota-p" id="cuentaInfo"></p>
       <div class="acciones">
         <input type="password" id="ctaClave1" placeholder="Nueva clave (mínimo 10, con letras y números)" autocomplete="new-password" style="flex:1 1 260px">
@@ -374,9 +425,9 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
       <div id="msgCuenta" class="msg" role="status"></div>
     </section>
 
-    <!-- 6. OPERADORES (solo administradores) -->
+    <!-- OPERADORES (solo administradores) -->
     <section class="card oculto" id="secOperadores">
-      <h2>6. Operadores del panel</h2>
+      <h2>Operadores del panel</h2>
       <p class="nota-p">Solo los administradores ven esta sección. El <b>administrador</b> crea y desactiva operadores; el <b>operador</b> trabaja con los registros pero no gestiona usuarios. El <b>operador turístico</b> (una agencia o un guía externo) solo ve sus propios grupos: crea un enlace de registro para su gente y lo envía al Cabildo.</p>
       <div class="acciones">
         <input type="email" id="opCorreo" placeholder="Correo del nuevo operador" autocomplete="off" style="flex:1 1 240px">
@@ -4353,7 +4404,9 @@ async function reciboPDF(core, fila){
    ============================================================ */
 // Orden de trabajo: recibido → verificado (pago y condiciones) → habilitado (constancia y código emitidos).
 // "constancia" queda para registros anteriores, cuya constancia se emitió antes de verificar.
-const ESTADO_TXT = { recibido: 'Recibido', verificado: 'Verificado (falta constancia)', constancia: 'Constancia emitida', habilitado: 'Habilitado' };
+const ESTADO_TXT = { recibido: 'Recibido', verificado: 'Verificado (falta constancia)', constancia: 'Constancia emitida (por verificar)', habilitado: 'Habilitado' };
+// El filtro «Recibidos» incluye los registros antiguos con constancia emitida y sin verificar
+const pasaFiltro = r => filtro === 'todos' || r.estado === filtro || (filtro === 'recibido' && r.estado === 'constancia');
 const ESTADO_CLASE = { recibido: '', verificado: 'v', constancia: 'c', habilitado: 'h' };
 let registros = [], filtro = 'todos', detalle = null, temporizador = null;
 let grupos = [];                       // grupos de operadores turísticos
@@ -4361,6 +4414,27 @@ const gruposAbiertos = new Set();      // grupos desplegados en la lista
 let guias = [], ajustes = { cupo_diario: 30 }, cupoFechas = [], calSel = null;
 let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
+// Traduce los mensajes técnicos (casi siempre en inglés) a frases que se entienden
+function humano(e){
+  const m = String((e && e.message) || e || '').trim();
+  const reglas = [
+    [/invalid login credentials/i, 'Correo o clave incorrectos. Revise e intente de nuevo.'],
+    [/email not confirmed/i, 'Este correo todavía no está confirmado. Pida ayuda al administrador.'],
+    [/failed to fetch|networkerror|load failed|network request failed|fetch failed/i, 'No hay conexión con internet. Revise su señal e intente de nuevo.'],
+    [/jwt expired|invalid jwt|invalid refresh token|refresh token not found|auth session missing|not authenticated|session_not_found/i, 'Su sesión venció. Cierre sesión y vuelva a entrar.'],
+    [/row-level security|permission denied|not allowed|forbidden/i, 'Su usuario no tiene permiso para hacer esto.'],
+    [/rate limit|too many requests|over_request_rate_limit|over_email_send_rate_limit/i, 'Hay demasiados intentos seguidos. Espere unos minutos e intente de nuevo.'],
+    [/duplicate key|violates unique/i, 'Ese dato ya existe.'],
+    [/timeout|timed out/i, 'La conexión tardó demasiado. Intente de nuevo.'],
+    [/new password should be different/i, 'La clave nueva debe ser distinta de la anterior.'],
+    [/password should be at least|weak password|password is known to be weak/i, 'Esa clave es muy fácil de adivinar. Use una más larga, con letras y números.']
+  ];
+  for (const [re, txt] of reglas) if (re.test(m)) return txt;
+  // Si el texto parece inglés técnico, se muestra un mensaje general con el detalle al final
+  if (/\b(the|is|not|failed|invalid|cannot|could not|unable|violates|column|relation|must|should)\b/i.test(m))
+    return 'Ocurrió un problema. Intente de nuevo; si sigue, avise al administrador. (Detalle: ' + m.slice(0, 140) + ')';
+  return m || 'Ocurrió un problema. Intente de nuevo.';
+}
 const aviso = (el, tipo, html) => { el.className = (el.id === 'msgImp' || el.id === 'msgLogin') ? 'msg ' + tipo : 'res ' + tipo; el.innerHTML = html; };
 const horaActual = () => new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const fechaCorta = iso => iso ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
@@ -4382,12 +4456,14 @@ async function cargar(){
     pintarResumen(); pintarLista(); pintarCalendario(); pintarGraficos();
     $('#actualizado').textContent = 'Actualizado ' + horaActual();
   } catch (e) {
-    aviso($('#msgImp'), 'err', 'No se pudo leer los registros: ' + esc(e.message));
+    aviso($('#msgImp'), 'err', 'No se pudo leer los registros: ' + esc(humano(e)));
   }
 }
 function pintarResumen(){
   const cuenta = e => registros.filter(r => r.estado === e).length;
-  $('#stRecibidos').textContent = cuenta('recibido') + cuenta('constancia');   // por verificar (incluye los anteriores con constancia sin verificar)
+  const porVerificar = cuenta('recibido') + cuenta('constancia');
+  $('#stRecibidos').textContent = porVerificar;
+  $('#navInsignia').textContent = porVerificar > 0 ? String(porVerificar) : '';   // por verificar (incluye los anteriores con constancia sin verificar)
   $('#stConstancia').textContent = cuenta('verificado');
   $('#stHabilitados').textContent = cuenta('habilitado');
   $('#stPersonas').textContent = registros.reduce((a, r) => a + (r.personas_n || 0), 0);
@@ -4415,7 +4491,7 @@ function filaGrupo(g, miembros, abierta){
 }
 function pintarLista(){
   const q = $('#buscar').value.trim().toLowerCase();
-  const coincide = r => (filtro === 'todos' || r.estado === filtro) && (!q || [r.folio, r.titular, r.contacto, r.fecha_ingreso].join(' ').toLowerCase().includes(q));
+  const coincide = r => pasaFiltro(r) && (!q || [r.folio, r.titular, r.contacto, r.fecha_ingreso].join(' ').toLowerCase().includes(q));
   const idsGrupo = new Set(grupos.map(g => g.id));
   const delGrupo = new Map();
   registros.forEach(r => { if (r.grupo_id != null && idsGrupo.has(r.grupo_id)){ if (!delGrupo.has(r.grupo_id)) delGrupo.set(r.grupo_id, []); delGrupo.get(r.grupo_id).push(r); } });
@@ -4424,7 +4500,7 @@ function pintarLista(){
   grupos.forEach(g => {
     const miembros = (delGrupo.get(g.id) || []).slice().sort((a, b) => String(a.creado).localeCompare(String(b.creado)));
     const gq = q && [g.nombre, g.operador_nombre, g.operador_email, g.actividad, g.codigo].join(' ').toLowerCase().includes(q);
-    const visibles = miembros.filter(r => (filtro === 'todos' || r.estado === filtro) && (!q || gq || coincide(r)));
+    const visibles = miembros.filter(r => pasaFiltro(r) && (!q || gq || coincide(r)));
     if (filtro !== 'todos' && !visibles.length) return;       // con un filtro de estado, solo grupos que tengan alguien en ese estado
     if (q && !gq && !visibles.length) return;
     const abierta = gruposAbiertos.has(g.id);
@@ -4456,7 +4532,7 @@ async function abrirDetalle(folio){
   const fila = registros.find(r => r.folio === folio);
   if (!fila) return;
   let datos;
-  try { datos = await DB.leerDatos(folio); } catch (e) { alert('No se pudo leer el registro: ' + e.message); return; }
+  try { datos = await DB.leerDatos(folio); } catch (e) { alert('No se pudo leer el registro: ' + humano(e)); return; }
   if (!datos){ alert('El registro no tiene datos.'); return; }
   detalle = { fila, datos };
   pintarDetalle();
@@ -4553,7 +4629,7 @@ function pintarDetalle(){
   on('#btnGuardarVerif', guardarVerificacion);
   on('#btnGuia', guardarGuia);
   // El guía y el guardia se guardan solos al salir del campo, para no perderlos al pasar a otro paso
-  const auto = () => guardarGuiaSilencioso().catch(e => { const est = $('#estadoGuia'); if (est) est.textContent = 'No se pudo guardar: ' + e.message; });
+  const auto = () => guardarGuiaSilencioso().catch(e => { const est = $('#estadoGuia'); if (est) est.textContent = 'No se pudo guardar: ' + humano(e); });
   if ($('#selGuia')) $('#selGuia').onchange = auto;
   if ($('#txtGuardia')) { $('#txtGuardia').onchange = auto; $('#txtGuardia').onblur = auto; }
 }
@@ -4580,7 +4656,7 @@ async function guardarGuia(){
     Object.assign(fila, cambios);
     await cargar();
     pintarDetalle();
-  } catch (e) { alert('No se pudo guardar el guía: ' + e.message); }
+  } catch (e) { alert('No se pudo guardar el guía: ' + humano(e)); }
 }
 
 async function emitirConstancia(){
@@ -4599,7 +4675,7 @@ async function emitirConstancia(){
     const emitida = registros.find(r => r.folio === fila.folio);
     if (emitida) Object.assign(fila, { firma: emitida.firma || null, firmada_en: emitida.firmada_en || null });
     pintarDetalle();
-  } catch (e) { alert('No se pudo emitir la constancia: ' + e.message); }
+  } catch (e) { alert('No se pudo emitir la constancia: ' + humano(e)); }
 }
 
 async function guardarVerificacion(){
@@ -4613,7 +4689,7 @@ async function guardarVerificacion(){
     Object.assign(fila, { pago_verificado: pago, condiciones_verificadas: cond, notas, estado });
     await cargar();
     pintarDetalle();
-  } catch (e) { alert('No se pudo guardar: ' + e.message); }
+  } catch (e) { alert('No se pudo guardar: ' + humano(e)); }
 }
 
 // Datos para la constancia: el código sigue calculado solo con los datos del registro;
@@ -4708,19 +4784,19 @@ async function guardarCupoGeneral(){
   const v = $('#cupoGeneral').value.trim(), n = Number(v);
   if (v === '' || !Number.isInteger(n) || n < 0){ alert('Escriba un número entero de 0 o más.'); return; }
   try { await DB.guardarAjuste('cupo_diario', n); ajustes.cupo_diario = n; pintarCalendario(); }
-  catch (e) { alert('No se pudo guardar el cupo: ' + e.message); }
+  catch (e) { alert('No se pudo guardar el cupo: ' + humano(e)); }
 }
 async function fijarCupoDia(){
   if (!calSel){ alert('Primero toque un día del calendario.'); return; }
   const v = $('#cupoDia').value.trim(), n = Number(v);
   if (v === '' || !Number.isInteger(n) || n < 0){ alert('Escriba un número entero de 0 o más.'); return; }
   try { await DB.guardarCupoFecha(calSel, n); cupoFechas = await DB.cupoFechas(); pintarCalendario(); }
-  catch (e) { alert('No se pudo fijar el cupo del día: ' + e.message); }
+  catch (e) { alert('No se pudo fijar el cupo del día: ' + humano(e)); }
 }
 async function quitarCupoDia(){
   if (!calSel) return;
   try { await DB.borrarCupoFecha(calSel); cupoFechas = await DB.cupoFechas(); $('#cupoDia').value = ''; pintarCalendario(); }
-  catch (e) { alert('No se pudo quitar el cupo del día: ' + e.message); }
+  catch (e) { alert('No se pudo quitar el cupo del día: ' + humano(e)); }
 }
 
 /* ---------- Gráficos del tablero ---------- */
@@ -4774,7 +4850,7 @@ async function verificarEntrada(texto){
   if (!fila){ aviso(res, 'err', `El folio <b class="folio">${esc(folio)}</b> no está en el registro.`); return; }
   if (!fila.codigo){ aviso(res, 'info', `El folio <b class="folio">${esc(folio)}</b> existe, pero todavía no tiene constancia emitida.`); return; }
   let datos;
-  try { datos = await DB.leerDatos(folio); } catch (e) { aviso(res, 'err', 'No se pudo leer el registro: ' + esc(e.message)); return; }
+  try { datos = await DB.leerDatos(folio); } catch (e) { aviso(res, 'err', 'No se pudo leer el registro: ' + esc(humano(e))); return; }
   const recalculado = await codigoDe(datos);
   if (recalculado !== fila.codigo){ aviso(res, 'err', '<b>✘ Los datos no coinciden con el código.</b> No acepte esta constancia.'); return; }
   // Firma electrónica: la base la recalcula con su clave (solo existe en constancias emitidas con firma)
@@ -4808,7 +4884,7 @@ async function verActa(folio){
     if (ventana) ventana.location.href = url; else window.open(url, '_blank');
   } catch (e) {
     if (ventana) ventana.close();
-    alert('No se pudo generar el acta: ' + e.message);
+    alert('No se pudo generar el acta: ' + humano(e));
   }
 }
 
@@ -5227,7 +5303,7 @@ async function emitirGrupo(g, miembros){
       const codigo = await codigoDe(datos);
       await DB.actualizar(m.folio, { codigo, constancia_at: new Date().toISOString(), estado: 'habilitado' });
       ok++;
-    } catch (e) { errores.push(`${m.folio}: ${e.message}`); }
+    } catch (e) { errores.push(`${m.folio}: ${humano(e)}`); }
   }
   await cargar();
   fijarMsgGrupo(g.id, errores.length ? 'err' : 'ok', `Se generaron <b>${ok}</b> constancia(s).${errores.length ? ' No se pudieron: ' + errores.map(esc).join(' · ') : ''} Ahora puede descargarlas en un ZIP.`);
@@ -5347,7 +5423,7 @@ async function accionGrupo(btn){
     else if (op === 'zip') await zipConstanciasGrupo(g, miembros);
     else if (op === 'actas') await actasGrupo(g, miembros);
     else if (op === 'listado') await listadoGrupo(g, miembros);
-  } catch (e) { fijarMsgGrupo(id, 'err', esc(e.message)); }
+  } catch (e) { fijarMsgGrupo(id, 'err', esc(humano(e))); }
   finally { btn.disabled = false; }
 }
 
@@ -5360,7 +5436,7 @@ async function reabrirGrupo(id){
     await DB.rpc('reabrir_grupo', { p_grupo: id });
     avisoMsg($('#msgRegistros'), 'ok', `El grupo <b>${esc(g.nombre)}</b> se reabrió.`);
     await cargar();
-  } catch (e) { avisoMsg($('#msgRegistros'), 'err', esc(e.message)); }
+  } catch (e) { avisoMsg($('#msgRegistros'), 'err', esc(humano(e))); }
 }
 
 // Portal del operador turístico: crea grupos, comparte el enlace, ve quién se registró y envía el grupo al Cabildo
@@ -5383,7 +5459,7 @@ async function cargarPortal(){
     misGrupos = (await DB.rpc('mis_grupos')) || [];
     for (const id of ptAbiertos){ try { ptMiembros.set(id, (await DB.rpc('miembros_grupo', { p_grupo: id })) || []); } catch (e) {} }
     pintarPortal();
-  } catch (e) { avisoMsg($('#msgPt'), 'err', 'No se pudo leer sus grupos: ' + esc(e.message)); }
+  } catch (e) { avisoMsg($('#msgPt'), 'err', 'No se pudo leer sus grupos: ' + esc(humano(e))); }
 }
 function miembrosHtml(id){
   const m = ptMiembros.get(id) || [];
@@ -5456,7 +5532,7 @@ async function crearGrupoPt(){
     avisoMsg(m, 'ok', `Se creó el grupo <b>${esc(nombre)}</b>. Abajo está su enlace para compartir.`);
     $('#ptNombre').value = ''; $('#ptEsperadas').value = ''; $('#ptRuta').value = ''; $('#ptRutaOtro').value = ''; $('#ptRutaOtro').classList.add('oculto');
     await cargarPortal();
-  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+  } catch (e) { avisoMsg(m, 'err', esc(humano(e))); }
   finally { btn.disabled = false; }
 }
 async function accionPt(btn){
@@ -5492,7 +5568,7 @@ async function accionPt(btn){
       avisoMsg(m, 'ok', `El grupo <b>${esc(g.nombre)}</b> fue enviado al Cabildo. Aparecerá en su panel para revisión.`);
       await cargarPortal();
     }
-  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+  } catch (e) { avisoMsg(m, 'err', esc(humano(e))); }
 }
 async function cambiarRolOperador(sel){
   const id = sel.closest('tr').dataset.id, o = operadores.find(x => x.user_id === id), m = $('#msgOp');
@@ -5503,7 +5579,7 @@ async function cambiarRolOperador(sel){
   try {
     await llamarOperadores({ accion: 'rol', user_id: id, rol: nuevo });
     avisoMsg(m, 'ok', `<b>${esc(o.email)}</b> ahora es ${esc(ROL_TXT[nuevo] || nuevo)}.`);
-  } catch (e) { avisoMsg(m, 'err', esc(e.message)); sel.value = o.rol; }
+  } catch (e) { avisoMsg(m, 'err', esc(humano(e))); sel.value = o.rol; }
   await cargarOperadores();
 }
 
@@ -5536,7 +5612,7 @@ async function eliminarRegistroActual(){
     cargarEliminaciones();
   } catch (e) {
     btn.disabled = false;
-    avisoMsg(m, 'err', 'No se pudo eliminar: ' + esc(e.message));
+    avisoMsg(m, 'err', 'No se pudo eliminar: ' + esc(humano(e)));
   }
 }
 async function exportarEliminaciones(){
@@ -5585,7 +5661,7 @@ async function cambiarMiClave(id1 = 'ctaClave1', id2 = 'ctaClave2', idMsg = 'msg
     if (error) throw new Error(error.message);
     $('#' + id1).value = ''; $('#' + id2).value = '';
     avisoMsg(m, 'ok', 'Su clave se cambió.');
-  } catch (e) { avisoMsg(m, 'err', 'No se pudo cambiar la clave: ' + esc(e.message)); }
+  } catch (e) { avisoMsg(m, 'err', 'No se pudo cambiar la clave: ' + esc(humano(e))); }
 }
 let operadores = [];
 async function cargarOperadores(){
@@ -5593,7 +5669,7 @@ async function cargarOperadores(){
   try {
     operadores = (await llamarOperadores({ accion: 'listar' })).operadores || [];
     pintarOperadores();
-  } catch (e) { avisoMsg($('#msgOp'), 'err', 'No se pudo leer la lista: ' + esc(e.message)); }
+  } catch (e) { avisoMsg($('#msgOp'), 'err', 'No se pudo leer la lista: ' + esc(humano(e))); }
 }
 function pintarOperadores(){
   $('#tbOperadores').innerHTML = operadores.map(o => {
@@ -5621,7 +5697,7 @@ async function crearOperador(){
     avisoMsg(m, 'ok', `Se creó <b>${esc(email)}</b>. Entréguele esta clave temporal: <span class="codigo">${esc(clave)}</span><br>No se vuelve a mostrar. Debe cambiarla en "5. Mi cuenta" al entrar.`);
     $('#opCorreo').value = ''; $('#opNombre').value = ''; $('#opRol').value = 'operador'; $('#opClave').value = generarClave();
     await cargarOperadores();
-  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+  } catch (e) { avisoMsg(m, 'err', esc(humano(e))); }
   finally { btn.disabled = false; }
 }
 async function accionOperador(btn){
@@ -5649,7 +5725,7 @@ async function accionOperador(btn){
       avisoMsg(m, 'ok', `Nueva clave de <b>${esc(o.email)}</b>: <span class="codigo">${esc(clave)}</span><br>Entréguela ahora; no se vuelve a mostrar.`);
     }
     await cargarOperadores();
-  } catch (e) { avisoMsg(m, 'err', esc(e.message)); }
+  } catch (e) { avisoMsg(m, 'err', esc(humano(e))); }
 }
 
 /* ---------- Acceso ---------- */
@@ -5658,7 +5734,7 @@ async function mostrarPrincipal(){
   if (DB.modo() === 'supabase'){
     let yo = null;
     try { yo = await DB.miOperador(); }
-    catch (e) { aviso($('#msgLogin'), 'err', 'No se pudo comprobar su acceso: ' + esc(e.message)); $('#login').classList.remove('oculto'); return; }
+    catch (e) { aviso($('#msgLogin'), 'err', 'No se pudo comprobar su acceso. ' + esc(humano(e))); $('#login').classList.remove('oculto'); return; }
     if (!yo || !yo.activo){
       aviso($('#msgLogin'), 'err', 'Su usuario no tiene acceso al panel. Pida al administrador del Cabildo que lo active.');
       try { await DB.salir(); } catch (e) {}
@@ -5715,7 +5791,7 @@ function init(){
   iniciar();
   $('#btnEntrar').onclick = async () => {
     try { await DB.entrar($('#loginCorreo').value.trim(), $('#loginClave').value); $('#msgLogin').className = 'msg'; mostrarPrincipal(); }
-    catch (e) { aviso($('#msgLogin'), 'err', 'No se pudo entrar: ' + esc(e.message)); }
+    catch (e) { aviso($('#msgLogin'), 'err', esc(humano(e))); }
   };
   $('#btnSalir').onclick = async () => { await DB.salir(); location.reload(); };
   $('#btnActualizar').onclick = cargar;
@@ -5741,6 +5817,41 @@ function init(){
     pintarLista();
   });
   $('#buscar').addEventListener('input', pintarLista);
+  // Ingreso: Enter envía y el botón «Mostrar» deja ver la clave
+  ['#loginCorreo', '#loginClave'].forEach(sel => $(sel).addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); $('#btnEntrar').click(); } }));
+  $('#btnVerClave').onclick = () => {
+    const c = $('#loginClave'), ver = c.type === 'password';
+    c.type = ver ? 'text' : 'password';
+    $('#btnVerClave').textContent = ver ? 'Ocultar' : 'Mostrar';
+    $('#btnVerClave').setAttribute('aria-pressed', ver);
+  };
+  // Menú fijo y resumen tocable
+  const irA = id => { const el = document.getElementById(id); if (el && !el.classList.contains('oculto')) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const verRegistros = f => {
+    filtro = f;
+    $$('.filtros button').forEach(x => x.setAttribute('aria-pressed', x.dataset.filtro === f));
+    pintarLista();
+    irA('secRegistros');
+  };
+  $$('.navbar [data-nav]').forEach(b => b.onclick = () => {
+    $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false');
+    const a = b.dataset.nav;
+    if (a === 'porverificar') verRegistros('recibido');
+    else if (a === 'registros') verRegistros('todos');
+    else if (a === 'calendario') irA('secCalendario');
+  });
+  $('#btnMas').onclick = () => {
+    const ab = !$('#menuMas').classList.contains('abierto');
+    $$('#listaMas [data-ir]').forEach(x => x.classList.toggle('oculto', !!(document.getElementById(x.dataset.ir) || { classList: { contains: () => true } }).classList.contains('oculto')));
+    $('#menuMas').classList.toggle('abierto', ab); $('#btnMas').setAttribute('aria-expanded', String(ab));
+  };
+  $$('#listaMas [data-ir]').forEach(b => b.onclick = () => { $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); irA(b.dataset.ir); });
+  document.addEventListener('click', ev => { if (!ev.target.closest('#menuMas')){ $('#menuMas').classList.remove('abierto'); $('#btnMas').setAttribute('aria-expanded', 'false'); } });
+  $$('.stat.tocable').forEach(el => {
+    const ir = () => verRegistros(el.dataset.irFiltro);
+    el.addEventListener('click', ir);
+    el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); ir(); } });
+  });
   $('#tbRegistros').addEventListener('click', e => {
     const b = e.target.closest('[data-acta]');
     if (b){ verActa(b.dataset.acta); return; }
@@ -5776,10 +5887,10 @@ function init(){
     $('#calGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   $('#verEntrada').addEventListener('keydown', e => { if (e.key === 'Enter') verificarEntrada($('#verEntrada').value); });
-  $('#btnExcel').onclick = () => exportarExcel().catch(e => alert('No se pudo generar el Excel: ' + e.message));
-  $('#btnCsvPersonas').onclick = () => exportarPersonas().catch(e => alert(e.message));
+  $('#btnExcel').onclick = () => exportarExcel().catch(e => alert('No se pudo generar el Excel: ' + humano(e)));
+  $('#btnCsvPersonas').onclick = () => exportarPersonas().catch(e => alert(humano(e)));
   $('#btnCsvConstancias').onclick = exportarConstancias;
-  $('#btnRespaldo').onclick = () => exportarRespaldo().catch(e => alert(e.message));
+  $('#btnRespaldo').onclick = () => exportarRespaldo().catch(e => alert(humano(e)));
   const input = $('#archivos'), drop = $('#drop');
   $('#btnElegir').onclick = () => input.click();
   input.onchange = () => { if (input.files.length) importarArchivos(Array.from(input.files)); input.value = ''; };

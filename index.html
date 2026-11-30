@@ -67,7 +67,8 @@ button{font:inherit;cursor:pointer}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1.5px solid var(--azul);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
 .seg button{border:0;background:transparent;padding:11px;border-radius:9px;font-weight:700;color:var(--azul);font-size:16px}
 .seg button[aria-pressed="true"]{background:var(--azul);color:#fff}
-.legal{font-size:14px;line-height:1.55;background:var(--beige);border-radius:12px;padding:14px;max-height:300px;overflow:auto}
+.legal{font-size:15px;line-height:1.6;background:var(--beige);border-radius:12px;padding:14px}
+.campo-err{color:var(--error);font-size:14px;font-weight:700;line-height:1.3;margin-top:5px}
 .legal p{margin:0 0 9px}
 .check{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;align-items:center;font-weight:600;font-size:14px;margin-top:4px;line-height:1.35}
 .check + .check{margin-top:2px}
@@ -2632,15 +2633,15 @@ const T = {
     'g.rechazado': 'El grupo ya no acepta registros (está completo o fue cerrado). Hable con su operador turístico.', 'g.sinRuta': 'sin ruta indicada',
     'ac.titulo': 'Acudiente o adulto responsable', 'ac.aviso': 'Esta persona es menor de 18 años. Un adulto responsable debe llenar estos datos y firmar.',
     'ac.nombre': 'Nombre completo del acudiente *', 'ac.docNumero': 'Número de documento del acudiente *', 'ac.parentesco': 'Parentesco (madre, padre, tutor…) *', 'ac.firma': 'Firma del acudiente *', 'ac.copiar': 'Copiar los datos del acudiente anterior',
-    'err.acNombre': 'nombre del acudiente.', 'err.acDoc': 'documento del acudiente no válido.', 'err.acParentesco': 'parentesco del acudiente.', 'err.acFirma': 'falta la firma del acudiente.',
+    'err.acNombre': 'escriba el nombre del acudiente.', 'err.acDoc': 'documento del acudiente no válido.', 'err.acParentesco': 'escriba el parentesco del acudiente (madre, padre, tutor…).', 'err.acFirma': 'falta la firma del acudiente.',
     'p.titulo': 'Datos de la persona', 'p.integrante': 'Integrante {n}', 'p.quitar': 'Quitar', 'p.borrarFirma': 'Borrar firma', 'p.firma': 'Firma *',
     'f.nombre': 'Nombre completo *', 'f.docTipo': 'Tipo de documento *', 'f.docNumero': 'Número de documento *', 'f.edad': 'Edad *',
     'f.telefono': 'Teléfono de contacto *', 'f.residencia': 'Lugar de residencia / dirección', 'f.emNombre': 'Contacto de emergencia (nombre) *',
     'f.emTelefono': 'Contacto de emergencia (teléfono) *', 'f.salud': 'Condiciones de salud, alergias u observaciones',
     'doc.CC': 'CC – Cédula de ciudadanía', 'doc.TI': 'TI – Tarjeta de identidad', 'doc.CE': 'CE – Cédula de extranjería', 'doc.PA': 'PA – Pasaporte', 'doc.CI': 'CI – Otro documento', 'doc.DNI': 'DNI – Documento extranjero',
-    'err.prefix': 'Revise: ', 'err.member': 'Integrante {n}: ', 'err.fecha': 'Indique la fecha de ingreso.', 'err.liderNombre': 'Nombre de la persona responsable del grupo.',
+    'err.prefix': 'Revise: ', 'err.member': 'Integrante {n}: ', 'err.fecha': 'Indique la fecha de ingreso.', 'err.liderNombre': 'Escriba el nombre de la persona responsable del grupo.',
     'err.liderTel': 'Teléfono del responsable no válido.', 'err.nombre': 'escriba el nombre completo.', 'err.docNumero': 'número de documento no válido.',
-    'err.edad': 'edad no válida.', 'err.telefono': 'teléfono no válido.', 'err.emNombre': 'nombre del contacto de emergencia.',
+    'err.edad': 'edad no válida.', 'err.telefono': 'teléfono no válido.', 'err.emNombre': 'escriba el nombre del contacto de emergencia.',
     'err.emTelefono': 'teléfono del contacto de emergencia no válido.', 'err.firma': 'falta la firma.', 'err.acepto': 'Debe leer y aceptar el acta.',
     'err.fail': 'No fue posible generar la constancia: {e}. Intente de nuevo.',
     'c.titulo': 'Constancia de registro', 'c.registrado': 'Registrado', 'c.fechaIngreso': 'Fecha de ingreso', 'c.tipo': 'Tipo',
@@ -2705,7 +2706,7 @@ const T = {
     'g.rechazado': 'The group no longer accepts registrations (it is full or closed). Please talk to your tour operator.', 'g.sinRuta': 'no route given',
     'ac.titulo': 'Guardian or responsible adult', 'ac.aviso': 'This person is under 18. A responsible adult must fill in these details and sign.',
     'ac.nombre': 'Guardian’s full name *', 'ac.docNumero': 'Guardian’s document number *', 'ac.parentesco': 'Relationship (mother, father, legal guardian…) *', 'ac.firma': 'Guardian’s signature *', 'ac.copiar': 'Copy the previous guardian’s details',
-    'err.acNombre': 'guardian’s name.', 'err.acDoc': 'guardian’s document number is not valid.', 'err.acParentesco': 'guardian’s relationship.', 'err.acFirma': 'guardian’s signature is missing.',
+    'err.acNombre': 'enter the guardian’s name.', 'err.acDoc': 'guardian’s document number is not valid.', 'err.acParentesco': 'enter the guardian’s relationship (mother, father, legal guardian…).', 'err.acFirma': 'guardian’s signature is missing.',
     'p.titulo': 'Person details', 'p.integrante': 'Member {n}', 'p.quitar': 'Remove', 'p.borrarFirma': 'Clear signature', 'p.firma': 'Signature *',
     'f.nombre': 'Full name *', 'f.docTipo': 'Document type *', 'f.docNumero': 'Document number *', 'f.edad': 'Age *',
     'f.telefono': 'Contact phone *', 'f.residencia': 'Place of residence / address', 'f.emNombre': 'Emergency contact (name) *',
@@ -2778,7 +2779,7 @@ const T = {
     'g.rechazado': 'Le groupe n’accepte plus d’inscriptions (complet ou fermé). Parlez à votre opérateur touristique.', 'g.sinRuta': 'aucun parcours indiqué',
     'ac.titulo': 'Représentant légal ou adulte responsable', 'ac.aviso': 'Cette personne a moins de 18 ans. Un adulte responsable doit remplir ces informations et signer.',
     'ac.nombre': 'Nom complet du représentant *', 'ac.docNumero': 'Numéro de document du représentant *', 'ac.parentesco': 'Lien de parenté (mère, père, tuteur…) *', 'ac.firma': 'Signature du représentant *', 'ac.copiar': 'Copier les informations du représentant précédent',
-    'err.acNombre': 'nom du représentant.', 'err.acDoc': 'le document du représentant n’est pas valide.', 'err.acParentesco': 'lien de parenté du représentant.', 'err.acFirma': 'la signature du représentant est manquante.',
+    'err.acNombre': 'indiquez le nom du représentant.', 'err.acDoc': 'le document du représentant n’est pas valide.', 'err.acParentesco': 'indiquez le lien de parenté du représentant.', 'err.acFirma': 'la signature du représentant est manquante.',
     'p.titulo': 'Détails de la personne', 'p.integrante': 'Membre {n}', 'p.quitar': 'Supprimer', 'p.borrarFirma': 'Effacer la signature', 'p.firma': 'Signature *',
     'f.nombre': 'Nom complet *', 'f.docTipo': 'Type de document *', 'f.docNumero': 'Numéro de document *', 'f.edad': 'Âge *',
     'f.telefono': 'Téléphone de contact *', 'f.residencia': 'Lieu de résidence / adresse', 'f.emNombre': 'Contact d\'urgence (nom) *',
@@ -2851,7 +2852,7 @@ const T = {
     'g.rechazado': 'O grupo já não aceita registos (está completo ou foi fechado). Fale com o seu operador turístico.', 'g.sinRuta': 'sem percurso indicado',
     'ac.titulo': 'Responsável ou adulto responsável', 'ac.aviso': 'Esta pessoa tem menos de 18 anos. Um adulto responsável deve preencher estes dados e assinar.',
     'ac.nombre': 'Nome completo do responsável *', 'ac.docNumero': 'Número do documento do responsável *', 'ac.parentesco': 'Parentesco (mãe, pai, tutor…) *', 'ac.firma': 'Assinatura do responsável *', 'ac.copiar': 'Copiar os dados do responsável anterior',
-    'err.acNombre': 'nome do responsável.', 'err.acDoc': 'documento do responsável não válido.', 'err.acParentesco': 'parentesco do responsável.', 'err.acFirma': 'falta a assinatura do responsável.',
+    'err.acNombre': 'escreva o nome do responsável.', 'err.acDoc': 'documento do responsável não válido.', 'err.acParentesco': 'escreva o parentesco do responsável.', 'err.acFirma': 'falta a assinatura do responsável.',
     'p.titulo': 'Dados da pessoa', 'p.integrante': 'Integrante {n}', 'p.quitar': 'Remover', 'p.borrarFirma': 'Apagar assinatura', 'p.firma': 'Assinatura *',
     'f.nombre': 'Nome completo *', 'f.docTipo': 'Tipo de documento *', 'f.docNumero': 'Número do documento *', 'f.edad': 'Idade *',
     'f.telefono': 'Telefone de contacto *', 'f.residencia': 'Local de residência / endereço', 'f.emNombre': 'Contacto de emergência (nome) *',
@@ -2859,7 +2860,7 @@ const T = {
     'doc.CC': 'CC – Cédula de cidadania colombiana', 'doc.TI': 'TI – Cartão de identidade de menor', 'doc.CE': 'CE – Cédula de estrangeiro', 'doc.PA': 'PA – Passaporte', 'doc.CI': 'CI – Outro documento', 'doc.DNI': 'DNI – Documento de identidade estrangeiro',
     'err.prefix': 'Verifique: ', 'err.member': 'Integrante {n}: ', 'err.fecha': 'Indique a data de entrada.', 'err.liderNombre': 'Indique o nome do responsável pelo grupo.',
     'err.liderTel': 'Telefone do responsável não válido.', 'err.nombre': 'introduza o nome completo.', 'err.docNumero': 'número do documento não válido.',
-    'err.edad': 'idade não válida.', 'err.telefono': 'telefone não válido.', 'err.emNombre': 'nome do contacto de emergência.',
+    'err.edad': 'idade não válida.', 'err.telefono': 'telefone não válido.', 'err.emNombre': 'escreva o nome do contacto de emergência.',
     'err.emTelefono': 'telefone do contacto de emergência não válido.', 'err.firma': 'falta a assinatura.', 'err.acepto': 'Deve ler e aceitar o termo.',
     'err.fail': 'Não foi possível gerar a declaração: {e}. Tente novamente.',
     'c.titulo': 'Declaração de registo', 'c.registrado': 'Registado em', 'c.fechaIngreso': 'Data de entrada', 'c.tipo': 'Tipo',
@@ -4378,7 +4379,18 @@ function leerPersonaBase(card){
 function validar(){
   const errs = [];
   $$('.invalid').forEach(e => e.classList.remove('invalid'));
-  const marcar = (el, texto) => { if (el) el.classList.add('invalid'); errs.push({ el, texto }); };
+  $$('.campo-err').forEach(e => e.remove());
+  // Marca el campo en rojo y escribe, justo debajo de él, qué debe corregir la persona
+  const marcar = (el, texto, corto) => {
+    if (el){
+      el.classList.add('invalid');
+      const m = String(corto || texto || ''), d = document.createElement('div');
+      d.className = 'campo-err'; d.setAttribute('role', 'alert'); d.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+      const ancla = el.matches('input[type=checkbox]') ? (el.closest('label') || el) : el;
+      ancla.insertAdjacentElement('afterend', d);
+    }
+    errs.push({ el, texto });
+  };
   if (!$('#fechaIngreso').value) marcar($('#fechaIngreso'), t('err.fecha'));
   if (tipo === 'grupo'){
     if (!$('#liderNombre').value.trim()) marcar($('#liderNombre'), t('err.liderNombre'));
@@ -4387,23 +4399,24 @@ function validar(){
   $$('.persona').forEach((card, i) => {
     const p = leerPersona(card);
     const pre = tipo === 'grupo' ? t('err.member', { n: i + 1 }) : '';
-    const campo = (f, ok, clave) => { if (!ok) marcar(card.querySelector(`[data-f="${f}"]`), pre + t(clave)); };
+    const campo = (f, ok, clave) => { if (!ok) marcar(card.querySelector(`[data-f="${f}"]`), pre + t(clave), t(clave)); };
     campo('nombre', p.nombre.length >= 3, 'err.nombre');
     campo('docNumero', /^[0-9A-Za-z.\- ]{4,20}$/.test(p.docNumero), 'err.docNumero');
     campo('edad', /^\d{1,3}$/.test(p.edad) && Number(p.edad) <= 120, 'err.edad');
     campo('telefono', telValido(p.telefono), 'err.telefono');
     campo('emNombre', p.emNombre.length >= 3, 'err.emNombre');
     campo('emTelefono', telValido(p.emTelefono), 'err.emTelefono');
-    if (p.firmaVacia) marcar(card.querySelector('canvas'), pre + t('err.firma'));
+    if (p.firmaVacia) marcar(card.querySelector('canvas'), pre + t('err.firma'), t('err.firma'));
     if (p.acudiente){
       const ac = p.acudiente;
       campo('acNombre', ac.nombre.length >= 3, 'err.acNombre');
       campo('acDocNumero', /^[0-9A-Za-z.\- ]{4,20}$/.test(ac.docNumero), 'err.acDoc');
       campo('acParentesco', ac.parentesco.length >= 3, 'err.acParentesco');
-      if (ac.firmaVacia) marcar(card.querySelector('canvas[data-f="acFirma"]'), pre + t('err.acFirma'));
+      if (ac.firmaVacia) marcar(card.querySelector('canvas[data-f="acFirma"]'), pre + t('err.acFirma'), t('err.acFirma'));
     }
   });
   if (!$('#acepto').checked) marcar($('#acepto'), t('err.acepto'));
+  if (!$('#consent').checked) marcar($('#consent'), t('err.consent'));
   return errs;
 }
 
@@ -4459,11 +4472,10 @@ async function enviar(){
   ocultarMsg('#msg'); ocultarMsg('#msgEnv');
   $('#btnRespaldo').classList.add('hidden');
   const errs = validar();
-  const consent = $('#consent');
-  if (!consent.checked){ consent.classList.add('invalid'); errs.push({ el: consent, texto: t('err.consent') }); }
   if (errs.length){
     mostrarMsg('#msg', 'err', t('err.prefix') + errs.slice(0, 4).map(e => e.texto).join(' · ') + (errs.length > 4 ? ' …' : ''));
-    const primero = errs[0].el; if (primero) primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const primero = errs[0].el;
+    if (primero){ primero.scrollIntoView({ behavior: 'smooth', block: 'center' }); try { primero.focus({ preventScroll: true }); } catch (e) {} }
     return;
   }
   const btn = $('#btnGenerar'); btn.disabled = true; btn.textContent = t('msg.generando');
@@ -4485,6 +4497,7 @@ async function enviar(){
   } catch (e) {
     const m = String(e && e.message);
     mostrarMsg('#msg', 'err', /limite_envios/.test(m) ? t('sent.limite')
+      : /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(m) ? t('sent.red')
       : /registros_grupo_doc_uk/.test(m) ? t('g.duplicado')
       : (GRUPO && /grupo_lleno|grupo_cerrado|row-level security/.test(m)) ? t('g.rechazado')
       : t('sent.error', { e: e.message }));
@@ -4565,6 +4578,27 @@ function mostrarVerificacion(parametro){
 }
 
 /* Firma electrónica de la constancia: la base la recalcula con su clave al consultar */
+// Sin señal de internet: un aviso claro en lugar del mensaje técnico del navegador
+Object.assign(T.es, { 'sent.red': 'No hay conexión con internet. Revise su señal e intente de nuevo; sus datos siguen en pantalla.' });
+Object.assign(T.en, { 'sent.red': 'There is no internet connection. Check your signal and try again; your data is still on screen.' });
+Object.assign(T.fr, { 'sent.red': 'Pas de connexion internet. Vérifiez votre signal et réessayez ; vos données restent à l’écran.' });
+Object.assign(T.pt, { 'sent.red': 'Sem ligação à internet. Verifique o sinal e tente novamente; os seus dados continuam no ecrã.' });
+Object.assign(T.de, { 'sent.red': 'Keine Internetverbindung. Prüfen Sie Ihren Empfang und versuchen Sie es erneut; Ihre Daten bleiben auf dem Bildschirm.' });
+// Al corregir un campo, su aviso rojo desaparece
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el && el.classList && el.classList.contains('invalid')){
+    el.classList.remove('invalid');
+    const sig = el.nextElementSibling; if (sig && sig.classList.contains('campo-err')) sig.remove();
+  }
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el && el.matches && el.matches('input[type=checkbox].invalid')){
+    el.classList.remove('invalid');
+    const l = el.closest('label'), sig = l && l.nextElementSibling; if (sig && sig.classList.contains('campo-err')) sig.remove();
+  }
+});
 Object.assign(T.es, { 'v.firma': 'Firma electrónica del Cabildo', 'v.firma.valida': 'válida, sellada el {f}', 'v.firma.invalida': 'NO válida: el registro fue alterado. No acepte esta constancia.', 'v.firma.sin': 'no tiene (constancia emitida antes de existir la firma); el código sí coincide' });
 Object.assign(T.en, { 'v.firma': 'Cabildo electronic signature', 'v.firma.valida': 'valid, sealed on {f}', 'v.firma.invalida': 'NOT valid: the record was altered. Do not accept this certificate.', 'v.firma.sin': 'none (certificate issued before signatures existed); the code does match' });
 Object.assign(T.fr, { 'v.firma': 'Signature électronique du Cabildo', 'v.firma.valida': 'valide, apposée le {f}', 'v.firma.invalida': 'NON valide : le dossier a été modifié. N’acceptez pas cette attestation.', 'v.firma.sin': 'aucune (attestation émise avant la signature) ; le code correspond bien' });
