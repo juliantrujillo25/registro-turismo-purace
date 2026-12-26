@@ -3812,6 +3812,26 @@ const DB = {
     }
     return Object.values(leerLocal()).map(({ datos, ...r }) => r).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''));
   },
+  // Solo los números de documento (titulares y acudientes) por folio, para el buscador; no baja firmas ni otros datos
+  async listarDocumentos(maxPersonas){
+    const docs = new Map();
+    if (this.cliente){
+      const TANDA = 25;
+      for (let ini = 0; ini < maxPersonas; ini += TANDA){
+        const cols = ['folio'];
+        for (let i = ini; i < Math.min(ini + TANDA, maxPersonas); i++)
+          cols.push(`d${i}:datos->personas->${i}->>docNumero`, `a${i}:datos->personas->${i}->acudiente->>docNumero`);
+        let consulta = this.cliente.from('registros').select(cols.join(',')).order('creado', { ascending: false });
+        if (ini) consulta = consulta.gt('personas_n', ini);
+        const { data, error } = await consulta;
+        if (error) throw new Error(error.message);
+        data.forEach(({ folio, ...nums }) => docs.set(folio, (docs.get(folio) || []).concat(Object.values(nums).filter(Boolean))));
+      }
+      return docs;
+    }
+    Object.values(leerLocal()).forEach(r => docs.set(r.folio, ((r.datos && r.datos.personas) || []).flatMap(p => [p.docNumero, p.acudiente && p.acudiente.docNumero]).filter(Boolean)));
+    return docs;
+  },
   async todos(){
     if (this.cliente){
       const { data, error } = await this.cliente.from('registros').select('*');
@@ -4573,6 +4593,7 @@ const ESTADO_CLASE = { recibido: '', verificado: 'v', constancia: 'c', habilitad
   const b = document.getElementById('btnLetra');
   if (b) b.onclick = () => { on = !on; aplicar(on); try { localStorage.setItem('pc-letra-grande', on ? '1' : '0'); } catch (e) {} };
 })();
+let documentos = new Map();   // folio → números de documento, para el buscador
 let registros = [], filtro = 'todos', detalle = null, temporizador = null;
 let grupos = [];                       // grupos de operadores turísticos
 const gruposAbiertos = new Set();      // grupos desplegados en la lista
@@ -4878,6 +4899,7 @@ window.addEventListener('online', () => { avisar('Volvió la conexión.', 'ok');
 async function cargar(){
   try {
     registros = await DB.listar();
+    documentos = await DB.listarDocumentos(registros.reduce((m, r) => Math.max(m, r.personas_n || 1), 1)).catch(() => documentos);
     grupos = await DB.listarGrupos().catch(() => grupos);
     if (!guias.length) guias = await DB.listarGuias();
     ajustes = await DB.leerAjustes();
@@ -4921,9 +4943,11 @@ function filaGrupo(g, miembros, abierta){
       <td><span class="estado ${enviado ? 'g' : 'c'}">${enviado ? 'Enviado al Cabildo' : 'Abierto (registrando)'}</span></td>
       <td>${enviado ? `<button type="button" class="btn sec" data-reabrir="${esc(String(g.id))}" style="padding:6px 10px;font-size:13px">Reabrir</button>` : ''}</td></tr>`;
 }
+const soloDoc = v => String(v ?? '').toLowerCase().replace(/[.\-\s]/g, '');   // 1.061.234 y 1061234 son el mismo documento
 function pintarLista(){
-  const q = $('#buscar').value.trim().toLowerCase();
-  const coincide = r => pasaFiltro(r) && (!q || [r.folio, r.titular, r.contacto, r.fecha_ingreso].join(' ').toLowerCase().includes(q));
+  const q = $('#buscar').value.trim().toLowerCase(), qDoc = soloDoc(q);
+  const coincide = r => pasaFiltro(r) && (!q || [r.folio, r.titular, r.contacto, r.fecha_ingreso].join(' ').toLowerCase().includes(q)
+    || (!!qDoc && (documentos.get(r.folio) || []).some(d => soloDoc(d).includes(qDoc))));
   const idsGrupo = new Set(grupos.map(g => g.id));
   const delGrupo = new Map();
   registros.forEach(r => { if (r.grupo_id != null && idsGrupo.has(r.grupo_id)){ if (!delGrupo.has(r.grupo_id)) delGrupo.set(r.grupo_id, []); delGrupo.get(r.grupo_id).push(r); } });
